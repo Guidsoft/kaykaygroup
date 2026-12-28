@@ -23,8 +23,8 @@ with sync_playwright() as p:
             page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
             assert not errors,(route,errors)
         page.goto(BASE,wait_until="load")
-        assert page.locator(".door-portal .door-leaf").count()==1
-        assert page.locator("img.stationary-guide").count()==1
+        assert page.locator("video.welcome-film").count()==1
+        assert page.locator(".door-portal,.stationary-guide").count()==0
         assert page.locator(".guide-walk-pose,.guide-step-pose,.guide-turn-pose").count()==0
         assert page.locator(".entity-logo-tile").count()==len(expected)
         links=page.locator(".entity-logo-tile").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
@@ -36,15 +36,9 @@ with sync_playwright() as p:
         assert [a["href"] for a in products]==["https://kaynest.in","https://kaycraft.in","https://kayleo.in"]
         assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in products)
         page.wait_for_selector(".single-entrance.phase-opening")
-        guide=page.locator(".stationary-guide")
-        original=guide.bounding_box()
-        door=page.locator(".single-door")
-        closed=door.bounding_box()
-        page.wait_for_timeout(1900)
-        later=guide.bounding_box()
-        assert all(abs(original[k]-later[k])<1 for k in ("x","y","width","height")),(original,later)
-        swung=door.bounding_box()
-        assert swung["width"]<closed["width"],(closed,swung)
+        film=page.locator("video.welcome-film")
+        page.wait_for_function("document.querySelector('.welcome-film').currentTime > 0.3")
+        assert film.evaluate("(v)=>v.muted && v.playsInline && v.duration>3 && v.duration<5")
         page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
         assert page.evaluate("location.hash")==""
         assert page.locator(".welcome-view").is_visible()

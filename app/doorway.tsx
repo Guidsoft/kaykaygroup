@@ -8,6 +8,7 @@ export default function Doorway() {
   const [phase,setPhase]=useState<EntrancePhase>("ready");
   const [motionReduced,setMotionReduced]=useState(false);
   const stageRef=useRef<HTMLDivElement>(null);
+  const filmRef=useRef<HTMLVideoElement>(null);
   const skipRequested=useRef(false);
   const revealTarget=useRef<"entities"|"products"|null>(null);
 
@@ -18,11 +19,11 @@ export default function Doorway() {
     let stopped=false;
     let started=false;
     let observer:IntersectionObserver|undefined;
-    const start=async()=>{
+    const start=()=>{
       if(started||stopped||skipRequested.current) return;
       started=true;
       observer?.disconnect();
-      await Promise.allSettled(Array.from(stage.querySelectorAll("img")).map(image=>image.decode()));
+      // The muted film is preloaded; the opening phase starts playback.
       if(stopped||skipRequested.current) return;
       setPhase(motion.matches?"open":"opening");
     };
@@ -60,11 +61,17 @@ export default function Doorway() {
     }
   },[phase,motionReduced]);
 
-  // If animation events are interrupted by an environment, never strand visitors.
+  // A single continuous film keeps the hand, handle and door in the same
+  // shot. Playback is muted, plays once, and never blocks the directory.
   useEffect(()=>{
     if(phase!=="opening")return;
-    const timer=setTimeout(()=>setPhase("open"),5000);
-    return ()=>clearTimeout(timer);
+    const film=filmRef.current;
+    if(!film){setPhase("open");return;}
+    let cancelled=false;
+    film.currentTime=0;
+    void film.play().catch(()=>{if(!cancelled)setPhase("open");});
+    const timeout=setTimeout(()=>setPhase("open"),7500);
+    return ()=>{cancelled=true;clearTimeout(timeout);film.pause();};
   },[phase]);
 
   function reveal(target?:"entities"|"products"){
@@ -97,13 +104,11 @@ export default function Doorway() {
       <div className={`entrance-panel single-entrance phase-${phase}`}>
         <div className="opening-stage">
           <div ref={stageRef} className="stage entities-stage" aria-hidden="true">
-            <div className="foyer-scene"/>
-            <div className="door-portal">
-              <div className="door-leaf single-door" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==="door-welcome")setPhase("open");}}><div className="door-panel-top"/><div className="door-panel-bottom"/><div className="door-handle"/></div>
-            </div>
-            <div className="guide-shadow"/>
-            <img className="guide-smile-pose stationary-guide" src="/experience/woman-smile.webp" alt=""/>
-            <div className="stage-glow"/>
+            <video ref={filmRef} className="welcome-film" muted playsInline preload="auto"
+              poster="/experience/welcome-door-poster.webp"
+              onEnded={()=>setPhase("open")} onError={()=>setPhase("open")}>
+              <source src="/experience/welcome-door.mp4" type="video/mp4"/>
+            </video>
           </div>
           <button type="button" onClick={()=>reveal("entities")} className="intro-control">Skip animation</button>
         </div>
