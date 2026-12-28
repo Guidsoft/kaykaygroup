@@ -23,13 +23,25 @@ with sync_playwright() as p:
             page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
             assert not errors,(route,errors)
         page.goto(BASE,wait_until="load")
-        assert page.locator(".vertical-card").count()==9
-        links=page.locator(".visit-link").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
+        assert page.locator(".vertical-card").count()==len(expected)
+        links=page.locator(".vertical-card").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in links]==expected,links
         assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in links)
-        assert page.locator("a[href='#verticals']").count()==1
-        page.locator("a[href='#verticals']").click();page.wait_for_timeout(500)
-        assert page.evaluate("location.hash")== "#verticals"
+        assert page.locator("a[href='#entities']").count()==1
+        assert page.locator("a[href='#products']").count()==1
+        products=page.locator(".product-card").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
+        assert [a["href"] for a in products]==["https://kaynest.in","https://kaycraft.in","https://kayleo.in"]
+        assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in products)
+        page.get_by_role("button",name="Open the door").click()
+        page.wait_for_function("location.hash==='#entities'")
+        assert page.locator(".entities-panel.phase-open").count()==1
+        page.goto(BASE,wait_until="load")
+        page.get_by_role("button",name="Explore technology").click()
+        page.wait_for_function("location.hash==='#products'")
+        assert page.locator(".technology-panel.phase-open").count()==1
+        page.goto(BASE,wait_until="load")
+        page.locator("a[href='#entities']").click()
+        page.wait_for_function("location.hash==='#entities'")
         if width<900:
             page.locator(".mobile-nav summary").click()
             assert page.locator(".mobile-nav nav a").first.is_visible()

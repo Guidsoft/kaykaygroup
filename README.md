@@ -1,6 +1,6 @@
 # Kay Kay Group — corporate website
 
-A responsive, static-export Next.js / TypeScript website for **kaykaygroup.in**, prepared for Hostinger Cloud Startup. The brand assets are the original approved source artwork provided by the owner; the nine verticals appear in the approved order.
+A responsive, static-export Next.js / TypeScript website for **kaykaygroup.in**, prepared for Hostinger Cloud Startup. The brand assets are the original approved source artwork provided by the owner; the entities appear in the approved order.
 
 ## Local review
 
@@ -18,7 +18,7 @@ Alternatively, serve the exported `out/` directory with any static web server.
 ## Deployment (after approval)
 
 - Repository: Guidsoft/kaykaygroup.
-- Review branch: website-preview; main is intentionally not the production release until approved.
+- Review branch: doorway-prototype; main is intentionally not the production release until approved.
 - Hostinger: select Git repository and branch after approving the review. Use a Next.js static/export build with command `npm run build`, output directory `out`. If using a static site/file manager, upload the **contents** of `out/` to the document root.
 - Keep the currently configured Microsoft 365 MX, SPF/TXT and Autodiscover/CNAME records. Only change the web-hosting records as instructed by Hostinger.
 - This site does not need a server, database, analytics, API keys or environment secrets. Deploy under HTTPS.
@@ -33,3 +33,6 @@ Alternatively, serve the exported `out/` directory with any static web server.
 5. Verify legal identity and consent for Guru Foundation's independent affiliation. Its own governance and accounts are preserved.
 6. Verify links and contact options. No contact form submits data and the WhatsApp number is not displayed yet.
 7. Enable optional analytics, CRM integration, contact forms and WhatsApp only after the relevant email, operating entity, privacy and backend decisions.
+
+## Doorway prototype
+The homepage offers an animated entity entrance and an independent technology entrance. Direct links and reduced-motion fallback keep both directories accessible. The entity order is data-driven and expandable. Guidsoft product marks are sourced from the project repositories or original approved concept artwork; the Kayleo concept is used provisionally for testing.

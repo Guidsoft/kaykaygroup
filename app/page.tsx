@@ -1,25 +1,20 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Arrow, ContactBand, VerticalGrid } from "./components";
+import Doorway from "./doorway";
+import { Arrow, ContactBand, VerticalGrid, ProductGrid } from "./components";
 
 export default function Home() {
   return <>
-    <section className="hero">
-      <div className="hero-glow" aria-hidden="true"/>
-      <div className="shell hero-inner">
-        <div className="hero-content">
-          <p className="eyebrow">KAY KAY GROUP</p>
-          <h1>Building businesses.<br/><em>Empowering lives.</em></h1>
-          <p className="hero-description">A diversified portfolio spanning enterprise, innovation, education and social impact. Together, we believe growth must have a purpose.</p>
-          <div className="hero-actions"><Link className="button gold-button" href="#verticals">Explore our verticals <Arrow/></Link><Link className="button light-outline" href="/about/">Discover our story</Link></div>
-        </div>
-        <div className="hero-logo-wrap"><Image className="hero-logo" src="/brands/kay-kay-group.png" alt="Kay Kay Group — signature-inspired interlinked double-K emblem" width={1254} height={1254} priority sizes="(max-width: 760px) 80vw, 38vw" /></div>
+    <Doorway/>
+    <section className="portfolio-section section" id="entities" aria-labelledby="entity-heading">
+      <div className="shell">
+        <div className="section-heading"><div><h2 id="entity-heading" tabIndex={-1}>Our Entities</h2></div><p>Choose an entity to visit its website and explore its services.</p></div>
+        <VerticalGrid/>
       </div>
     </section>
-    <section className="portfolio-section section" id="verticals">
+    <section className="product-section section" id="products" aria-labelledby="product-heading">
       <div className="shell">
-        <div className="section-heading"><div><p className="eyebrow dark-eyebrow">OUR PORTFOLIO</p><h2>Distinct identities.<br className="desktop-break"/> Shared purpose.</h2></div><p>Explore our business verticals and social-impact initiative. Each brings its own expertise and identity to the group’s broader vision.</p></div>
-        <VerticalGrid/>
+        <div className="section-heading"><div><p className="eyebrow dark-eyebrow">GUIDSOFT TECHNOLOGIES</p><h2 id="product-heading" tabIndex={-1}>Our Digital Products</h2></div><p>Digital tools for people management, career development and customer relationships. Products by Guidsoft Technologies Pvt. Ltd.</p></div>
+        <ProductGrid/>
       </div>
     </section>
     <section className="purpose-section section">

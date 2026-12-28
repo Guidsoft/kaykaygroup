@@ -16,13 +16,13 @@ export const verticals: Vertical[] = [
   {name:"Guru Foundation",sector:"Social impact",tagline:"Redefining Lives",description:"Independent social-impact initiatives supporting education, healthcare assistance and community welfare.",logo:"guru-foundation.webp",href:"https://guru-foundation.org/",social:true}
 ];
 export const products = [
-  {name:"Kayleo",role:"Customer relationship management",description:"Business relationship management, lead tracking and sales workflows.",href:"https://kayleo.in"},
-  {name:"Kaynest",role:"Human resources management",description:"Tools for employee management and HR operations.",href:"https://kaynest.in"},
-  {name:"Kaycraft",role:"Career development",description:"AI-enabled resume building and career tools.",href:"https://kaycraft.in"}
+  {name:"Kaynest",role:"Human resources management",description:"Tools for employee management and HR operations.",href:"https://kaynest.in",logo:"kaynest.png"},
+  {name:"Kaycraft",role:"Career development",description:"AI-enabled resume building and career tools.",href:"https://kaycraft.in",logo:"kaycraft.png"},
+  {name:"Kayleo",role:"Customer relationship management",description:"Business relationship management, lead tracking and sales workflows.",href:"https://kayleo.in",logo:"kayleo.png"}
 ];
 export const nav = [
   {label:"About",href:"/about/"},
-  {label:"Our verticals",href:"/businesses/"},
+  {label:"Our Entities",href:"/businesses/"},
   {label:"Technology",href:"/technology/"},
   {label:"Social impact",href:"/social-impact/"},
   {label:"Careers",href:"/careers/"},

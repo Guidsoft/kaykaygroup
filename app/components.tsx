@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { groupEmail, nav, verticals, type Vertical } from "./data";
+import { groupEmail, nav, verticals, products, type Vertical } from "./data";
 
 export function Arrow({external=false}:{external?:boolean}) {
   return <span className={external?"arrow external-arrow":"arrow"} aria-hidden="true">{external?"":"→"}</span>;
@@ -44,7 +44,7 @@ export function Footer() {
 }
 
 export function VerticalCard({vertical:v}:{vertical:Vertical}) {
-  return <article className="vertical-card">
+  return <a className="vertical-card" href={v.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${v.name} website (opens in a new tab)`}>
     <div className={`logo-panel logo-${v.logo.split(".")[0]}`}>
       <Image src={`/brands/${v.logo}`} alt={v.name==="Kay Kay Pathways"?"INVIKTUS logo":`${v.name} logo`} width={300} height={162} sizes="(max-width: 640px) 80vw, (max-width: 960px) 40vw, 26vw" />
     </div>
@@ -54,13 +54,21 @@ export function VerticalCard({vertical:v}:{vertical:Vertical}) {
       {v.name==="Kay Kay Pathways" && <p className="brand-sub">INVIKTUS</p>}
       {v.separateTagline && <p className="brand-sub tagline">{v.tagline}</p>}
       <p className="vertical-desc">{v.description}</p>
-      <a href={v.href} className="visit-link" target="_blank" rel="noopener noreferrer" aria-label={`Visit ${v.name} website (opens in a new tab)`}>Visit website <Arrow external/></a>
+      <span className="visit-link">Visit website <Arrow external/></span>
     </div>
-  </article>;
+  </a>;
 }
 
 export function VerticalGrid() {
   return <div className="vertical-grid">{verticals.map(v=><VerticalCard key={v.name} vertical={v}/>)}</div>;
+}
+
+
+export function ProductGrid() {
+  return <div className="product-grid">{products.map(p=><a className="product-card" href={p.href} target="_blank" rel="noopener noreferrer" key={p.name} aria-label={`Visit ${p.name} website (opens in a new tab)`}>
+    <div className="product-logo"><Image src={`/brands/${p.logo}`} alt={p.name+" logo"} width={320} height={140} sizes="(max-width:640px) 80vw, 26vw"/></div>
+    <div className="product-info"><p className="sector">{p.role}</p><h3>{p.name}</h3><p>{p.description}</p><span className="visit-link">Visit website <Arrow external/></span></div>
+  </a>)}</div>;
 }
 
 export function PageHero({title,description}:{title:string;description:string}) {
