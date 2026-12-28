@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
-import {createService,configFromEnv} from '../server.mjs';
+import {createService,configFromEnv} from '../service.mjs';
 import {decide,identify,ENTITIES} from '../routes.mjs';
 const env={META_VERIFY_TOKEN:'test-only-verify',META_APP_SECRET:'test-only-signing',WHATSAPP_PHONE_NUMBER_ID:'10001',WHATSAPP_BUSINESS_ACCOUNT_ID:'20001',WHATSAPP_ACCESS_TOKEN:'test-only-token',ADMIN_TOKEN:'test-only-admin',MESSAGE_MODE:'pilot',PILOT_RECIPIENTS:'919000000001',AUTO_REPLY:'true',DATA_DIR:':memory:'};
 function packet({id='wamid.test1',sender='919000000001',body='[KK:kaycraft] Hello',phone='10001',waba='20001',time=Math.floor(Date.now()/1000)}={}){return {object:'whatsapp_business_account',entry:[{id:waba,changes:[{field:'messages',value:{metadata:{phone_number_id:phone},messages:[{id,from:sender,type:'text',timestamp:String(time),text:{body}}]}}]}]};}

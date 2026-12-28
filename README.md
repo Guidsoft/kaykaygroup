@@ -9,7 +9,7 @@ npm run build
 npm test
 npm start
 ```
-Hostinger Node web app: Other/Node.js preset, npm, Node 22.13+ or 24, entry server.mjs, start npm start, optional build npm run build. Platform supplies PORT. Set environment variables privately via hPanel; never commit a live .env or expose secrets in chat/screenshots. Leave messaging mode off for initial webhook verification.
+Hostinger Node web app: Other/Node.js preset, npm, Node 22.13+ or 24, entry server.mjs (unconditional bootstrap; service logic in service.mjs), start npm start, optional build npm run build. Platform supplies PORT. Set environment variables privately via hPanel; never commit a live .env or expose secrets in chat/screenshots. Leave messaging mode off for initial webhook verification.
 
 ## Endpoints
 - GET /health — non-sensitive service readiness.
