@@ -63,7 +63,7 @@ export default function Doorway() {
   // If animation events are interrupted by an environment, never strand visitors.
   useEffect(()=>{
     if(phase!=="walking")return;
-    const timer=setTimeout(()=>setPhase("open"),7000);
+    const timer=setTimeout(()=>setPhase("open"),7800);
     return ()=>clearTimeout(timer);
   },[phase]);
 
@@ -99,8 +99,7 @@ export default function Doorway() {
           <div ref={stageRef} className="stage entities-stage" aria-hidden="true">
             <div className="foyer-scene"/>
             <div className="door-portal">
-              <div className="door-leaf door-left"><div className="door-panel-top"/><div className="door-panel-bottom"/><div className="door-handle"/></div>
-              <div className="door-leaf door-right"><div className="door-panel-top"/><div className="door-panel-bottom"/><div className="door-handle"/></div>
+              <div className="door-leaf single-door"><div className="door-panel-top"/><div className="door-panel-bottom"/><div className="door-handle"/></div>
             </div>
             <div className="guide-shadow"/>
             <div className="guide-traveler" onAnimationEnd={event=>{
@@ -110,7 +109,8 @@ export default function Doorway() {
                 <img className="walk-frame walk-frame-a" src="/experience/woman-walk.webp" alt=""/>
                 <img className="walk-frame walk-frame-b" src="/experience/woman-walk.webp" alt=""/>
               </div></div>
-              <img className="guide-push-pose" src="/experience/woman-push.webp" alt=""/>
+              <img className="guide-turn-pose" src="/experience/woman-turn.webp" alt=""/>
+              <img className="guide-smile-pose" src="/experience/woman-smile.webp" alt=""/>
             </div>
             <div className="stage-glow"/>
           </div>

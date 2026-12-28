@@ -205,60 +205,57 @@ h3 {line-height:1.3;font-weight:700}
 .entrance-panel{position:relative;background:#081426;overflow:hidden;border:1px solid #aa8b4d8c;border-radius:8px;box-shadow:0 18px 42px #0005}
 .opening-stage{position:relative}
 .stage{position:relative;isolation:isolate;aspect-ratio:2.05;overflow:hidden;background:#07122a}
-.foyer-scene{position:absolute;inset:0;background:url('/experience/foyer.webp') center/100% 100% no-repeat}
-.door-portal{position:absolute;top:18.1%;left:33%;right:33%;height:58.2%;perspective:850px;perspective-origin:50% 48%;display:flex;z-index:2;transform-style:preserve-3d}
-.door-leaf{height:100%;width:50%;position:relative;background:linear-gradient(110deg,#25344b,#122137 48%,#0b1426);border:2px solid #b99651;box-shadow:inset 0 0 0 3px #152638,inset 0 0 0 5px #98793c,0 3px 5px #0005;will-change:transform}
-.door-left{transform-origin:left center}
-.door-right{transform-origin:right center}
-.door-panel-top,.door-panel-bottom{position:absolute;left:12%;right:12%;border:1px solid #ab8c50;box-shadow:inset 0 0 0 3px #0a192b,inset 0 0 12px #0005;background:linear-gradient(135deg,#253c59,#0d1d31)}
-.door-panel-top{top:8%;height:40%}
-.door-panel-bottom{bottom:8%;height:38%}
-.door-handle{position:absolute;width:5%;height:14%;top:48%;background:linear-gradient(90deg,#785927,#e7c879 48%,#c49b4b);border-radius:5px;box-shadow:1px 1px 2px #0008}
-.door-left .door-handle{right:11%}.door-right .door-handle{left:11%}
-.entities-stage{--entrance-duration:6.2s}
+/* The foyer image contains just one empty gold door frame; a single hinged
+   CSS door overlays it. The three character poses share the same timeline. */
+.foyer-scene{position:absolute;inset:0;background:url('/experience/single-foyer.webp') center/100% 100% no-repeat}
+.door-portal{position:absolute;top:18.1%;left:41.6%;right:41.6%;height:58.9%;perspective:850px;perspective-origin:50% 48%;display:flex;z-index:2;transform-style:preserve-3d}
+.door-leaf{height:100%;width:100%;position:relative;background:linear-gradient(110deg,#263b55,#14233a 48%,#0b1426);border:3px solid #b99651;box-shadow:inset 0 0 0 4px #152638,inset 0 0 0 6px #98793c,0 3px 5px #0005;will-change:transform;transform-origin:left center}
+.door-panel-top,.door-panel-bottom{position:absolute;left:9%;right:9%;border:1px solid #ac8c50;box-shadow:inset 0 0 0 3px #0a192b,inset 0 0 12px #0005;background:linear-gradient(135deg,#2e4561,#0d1d31)}
+.door-panel-top{top:7%;height:41%}
+.door-panel-bottom{bottom:7%;height:35%}
+.door-handle{position:absolute;width:3%;min-width:2px;height:14%;top:33%;right:7%;background:linear-gradient(90deg,#785927,#f5d887 48%,#c49b4b);border-radius:5px;box-shadow:1px 1px 3px #0009}
+.entities-stage{--entrance-duration:6.9s}
 .guide-traveler{position:absolute;z-index:4;bottom:4%;left:50%;height:87%;width:53%;transform:translateX(-64%);transform-origin:50% 100%;user-select:none;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 5px 4px #0004)}
-.guide-walk-pose,.guide-stride,.walk-frame,.guide-push-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
-.guide-push-pose,.walk-frame-b{opacity:0}
+.guide-walk-pose,.guide-stride,.walk-frame,.guide-turn-pose,.guide-smile-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.guide-turn-pose,.guide-smile-pose,.walk-frame-b{opacity:0}
 .walk-frame-b{transform:scaleX(-1)}
 .guide-shadow{position:absolute;z-index:3;bottom:4%;left:50%;width:10%;height:3%;border-radius:50%;background:#0006;filter:blur(4px);transform:translateX(-124%);transform-origin:center;will-change:transform,opacity}
 .stage-glow{position:absolute;z-index:5;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,#ffe5ae90,transparent 65%);opacity:0}
 .phase-walking .guide-traveler{animation:guide-journey var(--entrance-duration) linear both}
 .phase-walking .guide-shadow{animation:guide-shadow-journey var(--entrance-duration) linear both}
-.phase-walking .guide-walk-pose{animation:walk-visibility var(--entrance-duration) steps(1,end) both}
-.phase-walking .guide-push-pose{animation:push-visibility var(--entrance-duration) steps(1,end) both}
+.phase-walking .guide-walk-pose{animation:walk-visibility var(--entrance-duration) ease-in-out both}
+.phase-walking .guide-turn-pose{animation:turn-visibility var(--entrance-duration) ease-in-out both}
+.phase-walking .guide-smile-pose{animation:smile-visibility var(--entrance-duration) ease-in-out both}
 .phase-walking .guide-stride{animation:stride-bob .55s ease-in-out infinite}
 .phase-walking .walk-frame-a{animation:stride-a .55s steps(1,end) infinite}
 .phase-walking .walk-frame-b{animation:stride-b .55s steps(1,end) infinite}
-.phase-walking .door-left{animation:swing-left var(--entrance-duration) both}
-.phase-walking .door-right{animation:swing-right var(--entrance-duration) both}
+.phase-walking .single-door{animation:single-door-swing var(--entrance-duration) both}
 .phase-walking .stage-glow{animation:doorway-light var(--entrance-duration) both}
+/* She walks diagonally to the handle, pivots, then opens the door facing the camera.
+   The smile is held while the door opens and until the welcome gallery is shown. */
 @keyframes guide-journey{
   0%,3%{transform:translate(-64%,0) scale(1);opacity:1}
-  13%{transform:translate(-59%,-6%) scale(.91);opacity:1}
-  25%{transform:translate(-55%,-12%) scale(.79);opacity:1}
-  36%{transform:translate(-52%,-18%) scale(.67);opacity:1}
-  46%,53%{transform:translate(-50%,-23%) scale(.54);opacity:1}
-  72%{transform:translate(-50%,-24%) scale(.53);opacity:1}
-  81%{transform:translate(-50%,-28%) scale(.46);opacity:1}
-  91%{transform:translate(-50%,-36%) scale(.36);opacity:1}
-  98%{transform:translate(-50%,-45%) scale(.27);opacity:.15}
-  100%{transform:translate(-50%,-47%) scale(.25);opacity:0}
+  14%{transform:translate(-54%,-6%) scale(.91);opacity:1}
+  26%{transform:translate(-42%,-12%) scale(.81);opacity:1}
+  38%{transform:translate(-29%,-18%) scale(.70);opacity:1}
+  45%,53%{transform:translate(-21%,-22%) scale(.63);opacity:1}
+  60%{transform:translate(-21%,-21%) scale(.64);opacity:1}
+  80%{transform:translate(-31%,-18%) scale(.67);opacity:1}
+  96%,100%{transform:translate(-31%,-18%) scale(.67);opacity:1}
 }
 @keyframes guide-shadow-journey{
   0%,3%{transform:translate(-124%,0) scale(1);opacity:.9}
-  46%,53%{transform:translate(-50%,-634%) scale(.54);opacity:.8}
-  72%{transform:translate(-50%,-660%) scale(.53);opacity:.7}
-  91%{transform:translate(-50%,-1044%) scale(.36);opacity:.4}
-  100%{transform:translate(-50%,-1300%) scale(.25);opacity:0}
+  45%,53%{transform:translate(100%,-620%) scale(.63);opacity:.8}
+  80%,100%{transform:translate(58%,-520%) scale(.67);opacity:.75}
 }
-@keyframes walk-visibility{0%{opacity:1}46%{opacity:0}74%{opacity:1}100%{opacity:1}}
-@keyframes push-visibility{0%{opacity:0}46%{opacity:1}74%{opacity:0}100%{opacity:0}}
+@keyframes walk-visibility{0%,42%{opacity:1}46%,100%{opacity:0}}
+@keyframes turn-visibility{0%,42%{opacity:0}46%,49%{opacity:1}53%,100%{opacity:0}}
+@keyframes smile-visibility{0%,49%{opacity:0}53%,100%{opacity:1}}
 @keyframes stride-a{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
 @keyframes stride-b{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 @keyframes stride-bob{0%,100%{transform:translateY(0) rotate(-.5deg)}25%{transform:translateY(-1.4%) rotate(0)}50%{transform:translateY(0) rotate(.5deg)}75%{transform:translateY(-1.4%) rotate(0)}}
-@keyframes swing-left{0%,49%{transform:rotateY(0)}57%{transform:rotateY(-15deg)}73%,100%{transform:rotateY(-105deg)}}
-@keyframes swing-right{0%,49%{transform:rotateY(0)}57%{transform:rotateY(15deg)}73%,100%{transform:rotateY(105deg)}}
-@keyframes doorway-light{0%,49%{opacity:0}73%{opacity:.28}92%{opacity:.2}100%{opacity:.7}}
+@keyframes single-door-swing{0%,55%{transform:rotateY(0)}64%{transform:rotateY(25deg)}80%,100%{transform:rotateY(102deg)}}
+@keyframes doorway-light{0%,55%{opacity:0}80%{opacity:.13}96%{opacity:.13}100%{opacity:.2}}
 .intro-control,.replay-entrance{border:1px solid #d7b96b8f;border-radius:4px;background:#0b1930ef;color:#f4dfab;padding:10px 13px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
 .intro-control{position:absolute;top:14px;right:14px;z-index:6}
 .intro-control:hover,.replay-entrance:hover{background:#233953}

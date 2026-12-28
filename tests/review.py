@@ -23,6 +23,8 @@ with sync_playwright() as p:
             page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
             assert not errors,(route,errors)
         page.goto(BASE,wait_until="load")
+        assert page.locator(".door-portal .door-leaf").count()==1
+        assert page.locator("img.guide-smile-pose").count()==1
         assert page.locator(".entity-logo-tile").count()==len(expected)
         links=page.locator(".entity-logo-tile").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in links]==expected,links
