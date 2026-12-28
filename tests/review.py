@@ -27,20 +27,23 @@ with sync_playwright() as p:
         links=page.locator(".vertical-card").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in links]==expected,links
         assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in links)
-        assert page.locator("a[href='#entities']").count()==1
+        assert page.locator("a[href='#entities']").count()==2
         assert page.locator("a[href='#products']").count()==1
         products=page.locator(".product-card").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in products]==["https://kaynest.in","https://kaycraft.in","https://kayleo.in"]
         assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in products)
-        page.get_by_role("button",name="Open the door").click()
-        page.wait_for_function("location.hash==='#entities'")
-        assert page.locator(".entities-panel.phase-open").count()==1
+        page.wait_for_selector(".entities-panel.phase-walking, .entities-panel.phase-open")
+        page.wait_for_selector(".entities-panel.phase-open",timeout=10000)
+        assert page.evaluate("location.hash")==""
+        page.get_by_role("button",name="Replay entrance").click()
+        page.wait_for_selector(".entities-panel.phase-walking")
+        page.wait_for_selector(".entities-panel.phase-open",timeout=10000)
         page.goto(BASE,wait_until="load")
         page.get_by_role("button",name="Explore technology").click()
         page.wait_for_function("location.hash==='#products'")
         assert page.locator(".technology-panel.phase-open").count()==1
         page.goto(BASE,wait_until="load")
-        page.locator("a[href='#entities']").click()
+        page.get_by_role("link",name="Explore entities",exact=True).click()
         page.wait_for_function("location.hash==='#entities'")
         if width<900:
             page.locator(".mobile-nav summary").click()

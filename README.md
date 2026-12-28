@@ -36,3 +36,5 @@ Alternatively, serve the exported `out/` directory with any static web server.
 
 ## Doorway prototype
 The homepage offers an animated entity entrance and an independent technology entrance. Direct links and reduced-motion fallback keep both directories accessible. The entity order is data-driven and expandable. Guidsoft product marks are sourced from the project repositories or original approved concept artwork; the Kayleo concept is used provisionally for testing.
+
+The entity entrance begins automatically when visible. A two-pose photorealistic walk cycle approaches the threshold before the push pose opens the two doors; the character then walks into the illuminated foyer. The intro does not scroll the visitor or block entity links, respects reduced-motion settings, and can be replayed.
