@@ -47,7 +47,16 @@ with sync_playwright() as p:
         assert film.evaluate("(v)=>v.muted && v.playsInline && v.duration>3 && v.duration<5")
         assert page.locator("audio").count()==0
         assert film.evaluate("(v)=>v.muted")
+        page.wait_for_selector(".single-entrance.phase-bridging")
+        # No dual fade or prematurely cut-off welcome pose: the last video
+        # frame stays opaque and no card animation has started yet.
+        assert film.evaluate("(v)=>v.ended && v.currentTime>=v.duration-.05")
+        assert page.locator(".opening-stage").evaluate("(el)=>getComputedStyle(el).opacity==='1' && getComputedStyle(el).visibility==='visible'")
+        assert page.locator(".entity-logo-grid").get_attribute("inert") is not None
+        assert page.locator(".entity-logo-grid[data-animate='true']").count()==0
+        assert page.locator(".entity-logo-tile").evaluate_all("(cards)=>cards.every(c=>Number(getComputedStyle(c).opacity)===0)")
         page.wait_for_selector(".single-entrance.phase-presenting")
+        assert page.locator(".welcome-view").evaluate("(el)=>getComputedStyle(el).opacity==='1'")
         assert page.locator(".entity-logo-grid[data-animate='true']").count()==1
         assert page.locator(".entity-logo-grid").get_attribute("inert") is not None
         timing=page.locator(".entity-logo-tile").evaluate_all("(cards)=>cards.map(c=>[c.dataset.effect,parseFloat(getComputedStyle(c).animationDelay)])")

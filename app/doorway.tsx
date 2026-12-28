@@ -3,8 +3,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AnimationEvent } from "react";
 import { verticals } from "./data";
 
-type EntrancePhase = "ready" | "opening" | "presenting" | "open";
+type EntrancePhase = "ready" | "opening" | "bridging" | "presenting" | "open";
 const transitions=["fade","swivel","zoom","fly","wipe","float","flip","spin","grow"] as const;
+const BRIDGE_MS=680;
 const LEAD_MS=180;
 const MOVE_MS=560;
 
@@ -20,6 +21,7 @@ export default function Doorway() {
   const chimeRequestRef=useRef<Promise<ArrayBuffer|null>|null>(null);
   const activeChimeRef=useRef<AudioBufferSourceNode|null>(null);
   const replayIdRef=useRef(0);
+  const galleryRef=useRef<HTMLDivElement>(null);
   const gridRef=useRef<HTMLDivElement>(null);
   const originRef=useRef<HTMLSpanElement>(null);
   const skipRequested=useRef(false);
@@ -86,6 +88,30 @@ export default function Doorway() {
     void film.play().catch(()=>{if(!cancelled){stopSound();setPhase("open");}});
     const timeout=setTimeout(()=>{stopSound();setPhase("open");},7500);
     return ()=>{cancelled=true;clearTimeout(timeout);film.pause();};
+  },[phase]);
+
+  // Complete the final invitation pose before revealing the directory.
+  // Keep the last video frame fully opaque underneath a single gallery dissolve.
+  // Start the card animations only after that dissolve actually finishes.
+  useLayoutEffect(()=>{
+    if(phase!=="bridging")return;
+    const gallery=galleryRef.current;
+    if(!gallery){setPhase("presenting");return;}
+    let finished=false;
+    const finish=()=>{
+      if(finished)return;
+      finished=true;
+      setPhase("presenting");
+    };
+    const onDissolveEnd=(event:globalThis.AnimationEvent)=>{
+      if(event.target===gallery&&event.animationName==="gallery-dissolve")finish();
+    };
+    gallery.addEventListener("animationend",onDissolveEnd);
+    const watchdog=setTimeout(finish,BRIDGE_MS+700);
+    return ()=>{
+      clearTimeout(watchdog);
+      gallery.removeEventListener("animationend",onDissolveEnd);
+    };
   },[phase]);
 
   // Anchor each incoming card at the visibly open doorway, then give it
@@ -257,16 +283,12 @@ export default function Doorway() {
         <p>Building Businesses. Empowering Lives.</p>
       </div>
       <div className={`entrance-panel single-entrance phase-${phase}`}>
-        <div className="opening-stage" inert={phase==="open"||phase==="presenting"} aria-hidden={phase==="open"||phase==="presenting"?true:undefined}>
+        <div className="entrance-stage-stack">
+        <div className="opening-stage" inert={phase==="open"||phase==="presenting"||phase==="bridging"} aria-hidden={phase==="open"||phase==="presenting"||phase==="bridging"?true:undefined}>
           <div ref={stageRef} className="stage entities-stage" aria-hidden="true">
             <video ref={filmRef} className="welcome-film" muted={!soundActive} playsInline preload="auto"
               poster="/experience/welcome-door-poster.webp"
-              onTimeUpdate={event=>{
-                // Once the door is open and she makes her invitation, each
-                // real entity emerges from the doorway in its own transition.
-                if(phase==="opening"&&event.currentTarget.currentTime>=3.25)setPhase(motionReduced?"open":"presenting");
-              }}
-              onEnded={()=>{if(phase==="opening")setPhase(motionReduced?"open":"presenting");}} onError={()=>{stopSound();setPhase("open");}}>
+              onEnded={()=>{if(phase==="opening")setPhase(motionReduced?"open":"bridging");}} onError={()=>{stopSound();setPhase("open");}}>
               <source src="/experience/welcome-door.mp4?v=sync2" type="video/mp4"/>
             </video>
           </div>
@@ -275,17 +297,17 @@ export default function Doorway() {
             <button type="button" onClick={()=>reveal("entities")} className="intro-control">Skip animation</button>
           </div>
         </div>
-        <div className="welcome-view" id="entities" aria-labelledby="entity-heading">
+        <div ref={galleryRef} className="welcome-view" id="entities" aria-labelledby="entity-heading" style={{"--bridge-duration":`${BRIDGE_MS}ms`} as React.CSSProperties}>
           <div className="entity-reveal-portal" aria-hidden="true"><span className="portal-origin" ref={originRef}/></div>
           <div className="welcome-directory">
             <div className="directory-title"><div><h2 id="entity-heading" tabIndex={-1}>Our Entities</h2><p>Select a logo to visit its website.</p></div>
               <div className="replay-controls">
                 {soundActive&&<button type="button" className="replay-entrance sound-control" onClick={stopSound}>Mute sound</button>}
-                {phase==="presenting"&&<button className="replay-entrance" type="button" onClick={()=>reveal("entities")}>Skip animation</button>}
+                {(phase==="bridging"||phase==="presenting")&&<button className="replay-entrance" type="button" onClick={()=>reveal("entities")}>Skip animation</button>}
                 {phase==="open"&&!motionReduced&&<><button className="replay-entrance" type="button" onClick={()=>replay()}>Replay entrance</button><button className="replay-entrance sound-control" type="button" onClick={()=>replay(true)}>Replay with sound</button></>}
               </div>
             </div>
-            <div ref={gridRef} className="entity-logo-grid" inert={phase==="presenting"} aria-busy={phase==="presenting"}>
+            <div ref={gridRef} className="entity-logo-grid" inert={phase==="bridging"||phase==="presenting"} aria-busy={phase==="bridging"||phase==="presenting"}>
               {verticals.map((v,index)=><a data-effect={transitions[index%transitions.length]} className="entity-logo-tile" onAnimationStart={chimeForEntity} key={v.name} href={v.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${v.name} website (opens in a new tab)`}>
                 <span className={`entity-logo-art logo-${v.logo.split(".")[0]}`}><img src={`/brands/${v.logo}`} alt={v.name==="Kay Kay Pathways"?"INVIKTUS logo":`${v.name} logo`}/></span>
                 <span className="entity-logo-name">{v.name}</span>
@@ -295,6 +317,7 @@ export default function Doorway() {
           <div className="welcome-portrait">
             <img src="/experience/entity-welcome-guide.webp" alt="Young professional with a relaxed smile welcoming visitors to the Kay Kay Group entity gallery" fetchPriority="high"/>
           </div>
+        </div>
         </div>
         <div className="entrance-footer">
           <a href="#entities" className="entrance-button" onClick={event=>{event.preventDefault();reveal("entities");}}>Explore entities</a>
