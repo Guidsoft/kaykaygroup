@@ -1,125 +1,145 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { verticals } from "./data";
 
-type EntityPhase = "ready" | "walking" | "open";
-type ProductPhase = "idle" | "opening" | "open";
+type EntrancePhase = "ready" | "walking" | "open";
 
 export default function Doorway() {
-  const [entityPhase,setEntityPhase]=useState<EntityPhase>("ready");
-  const [productPhase,setProductPhase]=useState<ProductPhase>("idle");
+  const [phase,setPhase]=useState<EntrancePhase>("ready");
   const [motionReduced,setMotionReduced]=useState(false);
-  const entityStage=useRef<HTMLDivElement>(null);
-  const productTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const stageRef=useRef<HTMLDivElement>(null);
+  const skipRequested=useRef(false);
+  const revealTarget=useRef<"entities"|"products"|null>(null);
 
-  // The boy starts walking automatically once visitors can see the entrance.
-  // This also avoids running the intro when arriving at an anchored directory.
   useEffect(()=>{
-    const stage=entityStage.current;
+    const stage=stageRef.current;
     if(!stage) return;
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-    let cancelled=false;
+    let stopped=false;
     let started=false;
     let observer:IntersectionObserver|undefined;
     const start=async()=>{
-      if(started||cancelled) return;
+      if(started||stopped||skipRequested.current) return;
       started=true;
       observer?.disconnect();
-      // Decode the small character sprites before movement, avoiding a blank first step.
       await Promise.allSettled(Array.from(stage.querySelectorAll("img")).map(image=>image.decode()));
-      if(cancelled) return;
-      setEntityPhase(motion.matches?"open":"walking");
+      if(stopped||skipRequested.current) return;
+      setPhase(motion.matches?"open":"walking");
     };
     const respectMotion=()=>{
       setMotionReduced(motion.matches);
-      if(motion.matches){observer?.disconnect();started=true;setEntityPhase("open");}
+      if(motion.matches){observer?.disconnect();started=true;setPhase("open");}
     };
     respectMotion();
-    if(!motion.matches){
+    // Anchored visitors can go straight to the relevant directory.
+    if(location.hash==="#entities"||location.hash==="#products"){
+      skipRequested.current=true;
+      revealTarget.current=location.hash==="#entities"?"entities":"products";
+      setPhase("open");
+    } else if(!motion.matches){
       if("IntersectionObserver" in window){
         observer=new IntersectionObserver(entries=>{
-          if(entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>=.3)) void start();
-        },{threshold:[.3]});
+          if(entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>=.25))void start();
+        },{threshold:[.25]});
         observer.observe(stage);
-      } else void start();
+      }else void start();
     }
     motion.addEventListener("change",respectMotion);
-    return ()=>{
-      cancelled=true;
-      observer?.disconnect();
-      motion.removeEventListener("change",respectMotion);
-      if(productTimer.current)clearTimeout(productTimer.current);
-    };
+    return ()=>{stopped=true;observer?.disconnect();motion.removeEventListener("change",respectMotion);};
   },[]);
 
-  function exploreProducts(){
-    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const section=document.getElementById("products");
-    function reveal(){
-      setProductPhase("open");
+  useEffect(()=>{
+    if(phase!=="open"||!revealTarget.current)return;
+    const target=revealTarget.current;
+    revealTarget.current=null;
+    const section=document.getElementById(target);
+    if(section){
+      history.replaceState(null,"","#"+target);
+      section.scrollIntoView({behavior:motionReduced?"auto":"smooth",block:"start"});
+      section.querySelector<HTMLElement>("h2")?.focus({preventScroll:true});
+    }
+  },[phase,motionReduced]);
+
+  // If animation events are interrupted by an environment, never strand visitors.
+  useEffect(()=>{
+    if(phase!=="walking")return;
+    const timer=setTimeout(()=>setPhase("open"),7000);
+    return ()=>clearTimeout(timer);
+  },[phase]);
+
+  function reveal(target?:"entities"|"products"){
+    skipRequested.current=true;
+    if(target&&phase==="open"){
+      const section=document.getElementById(target);
       if(section){
-        history.replaceState(null,"","#products");
-        section.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+        history.replaceState(null,"","#"+target);
+        section.scrollIntoView({behavior:motionReduced?"auto":"smooth",block:"start"});
         section.querySelector<HTMLElement>("h2")?.focus({preventScroll:true});
       }
+      return;
     }
-    if(productTimer.current)clearTimeout(productTimer.current);
-    if(reduce||productPhase==="open"){reveal();return;}
-    setProductPhase("opening");
-    productTimer.current=setTimeout(reveal,1500);
+    revealTarget.current=target??null;
+    setPhase("open");
+  }
+
+  function replay(){
+    revealTarget.current=null;
+    history.replaceState(null,"",location.pathname+location.search);
+    setPhase("walking");
   }
 
   return <section className="entrance" aria-labelledby="entrance-title">
     <div className="shell entrance-inner">
       <div className="entrance-intro">
-        <div className="entrance-mark"><img src="/brands/kay-kay-group.png" alt="Kay Kay Group" width={96} height={96}/></div>
         <h1 id="entrance-title">Open the door to <em>possibilities.</em></h1>
         <p>Building Businesses. Empowering Lives.</p>
       </div>
-      <div className="entrance-grid">
-        <article className={`entrance-panel entities-panel phase-${entityPhase}`}>
-          <div ref={entityStage} className="stage entities-stage" aria-hidden="true">
+      <div className={`entrance-panel single-entrance phase-${phase}`}>
+        <div className="opening-stage">
+          <div ref={stageRef} className="stage entities-stage" aria-hidden="true">
             <div className="foyer-scene"/>
             <div className="door-portal">
               <div className="door-leaf door-left"><div className="door-panel-top"/><div className="door-panel-bottom"/><div className="door-handle"/></div>
               <div className="door-leaf door-right"><div className="door-panel-top"/><div className="door-panel-bottom"/><div className="door-handle"/></div>
             </div>
-            <div className="boy-shadow"/>
-            <div className="boy-traveler" onAnimationEnd={event=>{
-              if(event.target===event.currentTarget&&event.animationName==="boy-journey")setEntityPhase("open");
+            <div className="guide-shadow"/>
+            <div className="guide-traveler" onAnimationEnd={event=>{
+              if(event.target===event.currentTarget&&event.animationName==="guide-journey")setPhase("open");
             }}>
-              <div className="boy-walk-pose">
-                <div className="boy-stride">
-                  <img className="walk-frame walk-frame-a" src="/experience/boy-walk.webp" alt="" />
-                  <img className="walk-frame walk-frame-b" src="/experience/boy-walk.webp" alt="" />
-                </div>
-              </div>
-              <img className="boy-push-pose" src="/experience/boy-cutout.webp" alt="" />
+              <div className="guide-walk-pose"><div className="guide-stride">
+                <img className="walk-frame walk-frame-a" src="/experience/woman-walk.webp" alt=""/>
+                <img className="walk-frame walk-frame-b" src="/experience/woman-walk.webp" alt=""/>
+              </div></div>
+              <img className="guide-push-pose" src="/experience/woman-push.webp" alt=""/>
             </div>
             <div className="stage-glow"/>
           </div>
-          {entityPhase==="open"&&!motionReduced&&<button type="button" className="replay-entrance" onClick={()=>setEntityPhase("walking")}>Replay entrance</button>}
-          <div className="panel-caption">
-            <div><h2>Explore Our Entities</h2><p>Step inside and choose the business that matches your needs.</p></div>
-            <a className="entrance-button" href="#entities">Explore entities</a>
+          <button type="button" onClick={()=>reveal("entities")} className="intro-control">Skip animation</button>
+        </div>
+        <div className="welcome-view" id="entities" aria-labelledby="entity-heading">
+          <div className="welcome-portrait">
+            <img src="/experience/technology-woman.webp" alt="Young professional welcoming visitors to Kay Kay Group"/>
+            <div className="portrait-shade"/>
+            <p className="portrait-caption">Welcome to<br/><strong>Kay Kay Group</strong></p>
           </div>
-        </article>
-        <article className={`entrance-panel technology-panel phase-${productPhase}`}>
-          <div className="stage technology-stage" aria-hidden="true">
-            <div className="technology-scene"/>
-            <div className="tech-stage-light"/>
-            <div className="stage-product-stack">
-              <div className="stage-product"><img src="/brands/kaynest.png" alt="" /></div>
-              <div className="stage-product"><img src="/brands/kaycraft.png" alt="" /></div>
-              <div className="stage-product"><img src="/brands/kayleo.png" alt="" /></div>
+          <div className="welcome-directory">
+            <div className="directory-title"><div><h2 id="entity-heading" tabIndex={-1}>Our Entities</h2><p>Select a logo to visit its website.</p></div>
+              {phase==="open"&&!motionReduced&&<button className="replay-entrance" type="button" onClick={replay}>Replay entrance</button>}
+            </div>
+            <div className="entity-logo-grid">
+              {verticals.map(v=><a className="entity-logo-tile" key={v.name} href={v.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${v.name} website (opens in a new tab)`}>
+                <span className={`entity-logo-art logo-${v.logo.split(".")[0]}`}><img src={`/brands/${v.logo}`} alt={v.name==="Kay Kay Pathways"?"INVIKTUS logo":`${v.name} logo`}/></span>
+                <span className="entity-logo-name">{v.name}</span>
+              </a>)}
             </div>
           </div>
-          <div className="panel-caption">
-            <div><h2>Discover Our Technology</h2><p>Meet the digital products from Guidsoft Technologies.</p></div>
-            <button className="entrance-button" onClick={exploreProducts} disabled={productPhase==="opening"}>{productPhase==="opening"?"Discovering…":productPhase==="open"?"Explore products":"Explore technology"}</button>
-          </div>
-        </article>
+        </div>
+        <div className="entrance-footer">
+          <a href="#entities" className="entrance-button" onClick={event=>{event.preventDefault();reveal("entities");}}>Explore entities</a>
+          <a href="#products" className="entrance-button entrance-secondary" onClick={event=>{event.preventDefault();reveal("products");}}>Our technology products</a>
+        </div>
       </div>
-      <div className="direct-links"><span>Prefer to explore directly?</span><a href="#entities">Our entities</a><span className="direct-line" aria-hidden="true"/><a href="#products">Our products</a></div>
+      <noscript><style>{'.opening-stage{display:none!important}.welcome-view{display:grid!important}'}</style></noscript>
     </div>
   </section>;
 }

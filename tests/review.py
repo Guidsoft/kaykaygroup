@@ -23,28 +23,31 @@ with sync_playwright() as p:
             page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
             assert not errors,(route,errors)
         page.goto(BASE,wait_until="load")
-        assert page.locator(".vertical-card").count()==len(expected)
-        links=page.locator(".vertical-card").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
+        assert page.locator(".entity-logo-tile").count()==len(expected)
+        links=page.locator(".entity-logo-tile").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in links]==expected,links
         assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in links)
-        assert page.locator("a[href='#entities']").count()==2
+        assert page.locator("a[href='#entities']").count()==1
         assert page.locator("a[href='#products']").count()==1
         products=page.locator(".product-card").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in products]==["https://kaynest.in","https://kaycraft.in","https://kayleo.in"]
         assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in products)
-        page.wait_for_selector(".entities-panel.phase-walking, .entities-panel.phase-open")
-        page.wait_for_selector(".entities-panel.phase-open",timeout=10000)
+        page.wait_for_selector(".single-entrance.phase-walking, .single-entrance.phase-open")
+        page.wait_for_selector(".single-entrance.phase-open",timeout=10000)
         assert page.evaluate("location.hash")==""
+        assert page.locator(".welcome-view").is_visible()
+        assert page.locator(".entity-logo-tile").first.is_visible()
         page.get_by_role("button",name="Replay entrance").click()
-        page.wait_for_selector(".entities-panel.phase-walking")
-        page.wait_for_selector(".entities-panel.phase-open",timeout=10000)
+        page.wait_for_selector(".single-entrance.phase-walking")
+        page.wait_for_selector(".single-entrance.phase-open",timeout=10000)
         page.goto(BASE,wait_until="load")
-        page.get_by_role("button",name="Explore technology").click()
+        page.get_by_role("link",name="Our technology products",exact=True).click()
         page.wait_for_function("location.hash==='#products'")
-        assert page.locator(".technology-panel.phase-open").count()==1
+        assert page.locator(".single-entrance.phase-open").count()==1
         page.goto(BASE,wait_until="load")
-        page.get_by_role("link",name="Explore entities",exact=True).click()
+        page.get_by_role("button",name="Skip animation").click()
         page.wait_for_function("location.hash==='#entities'")
+        assert page.locator(".welcome-view").is_visible()
         if width<900:
             page.locator(".mobile-nav summary").click()
             assert page.locator(".mobile-nav nav a").first.is_visible()
@@ -54,10 +57,16 @@ with sync_playwright() as p:
         page.locator("img").evaluate_all("(imgs)=>imgs.forEach(i=>i.loading='eager')")
         page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
         for img in page.locator("img").all(): img.evaluate("(i)=>i.decode()")
-        page.wait_for_timeout(250)
+        page.wait_for_selector(".single-entrance.phase-open",timeout=10000)
         page.screenshot(path=f"/tmp/kkg-{width}.png",full_page=True)
         page.close()
         print(f"PASS: {width}px, 10 routes, no overflow, original images load, exact ordered external links, nav")
+    page=browser.new_page(reduced_motion="reduce")
+    page.goto(BASE,wait_until="load")
+    page.wait_for_selector(".single-entrance.phase-open")
+    assert not page.get_by_role("button",name="Replay entrance").is_visible()
+    assert page.locator(".entity-logo-tile").first.is_visible()
+    page.close()
     page=browser.new_page()
     for file in ("robots.txt","sitemap.xml"):
         assert page.goto(BASE+"/"+file).status==200

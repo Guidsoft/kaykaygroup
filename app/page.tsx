@@ -1,19 +1,13 @@
 import Link from "next/link";
 import Doorway from "./doorway";
-import { Arrow, ContactBand, VerticalGrid, ProductGrid } from "./components";
+import { Arrow, ContactBand, ProductGrid } from "./components";
 
 export default function Home() {
   return <>
     <Doorway/>
-    <section className="portfolio-section section" id="entities" aria-labelledby="entity-heading">
-      <div className="shell">
-        <div className="section-heading"><div><h2 id="entity-heading" tabIndex={-1}>Our Entities</h2></div><p>Choose an entity to visit its website and explore its services.</p></div>
-        <VerticalGrid/>
-      </div>
-    </section>
     <section className="product-section section" id="products" aria-labelledby="product-heading">
       <div className="shell">
-        <div className="section-heading"><div><p className="eyebrow dark-eyebrow">GUIDSOFT TECHNOLOGIES</p><h2 id="product-heading" tabIndex={-1}>Our Digital Products</h2></div><p>Digital tools for people management, career development and customer relationships. Products by Guidsoft Technologies Pvt. Ltd.</p></div>
+        <div className="section-heading"><div><p className="eyebrow dark-eyebrow">GUIDSOFT TECHNOLOGIES</p><h2 id="product-heading" tabIndex={-1}>Our Technology Products</h2></div><p>Digital tools for people management, career development and customer relationships. Products by Guidsoft Technologies Pvt. Ltd.</p></div>
         <ProductGrid/>
       </div>
     </section>

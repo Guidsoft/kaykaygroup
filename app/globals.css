@@ -195,22 +195,19 @@ h3 {line-height:1.3;font-weight:700}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after {transition:none!important}}
 
-/* Interactive entrance: progressive enhancement, real links remain below. */
-.entrance{background:radial-gradient(ellipse at 50% 5%,#213657 0%,#0b1930 50%,#07122a 89%);color:#fff;position:relative;border-bottom:2px solid var(--gold);padding:30px 0 26px}
-.entrance-inner{width:min(1320px,calc(100% - 70px))}
-.entrance-intro{text-align:center;margin:0 auto 25px;max-width:820px}
-.entrance-mark{display:none}
-.entrance-intro h1{font-size:clamp(37px,4.25vw,64px);line-height:1.15;color:#fff}
+/* Single cinematic welcome and the entity directory. */
+.entrance{background:radial-gradient(ellipse at 50% 5%,#213657 0%,#0b1930 50%,#07122a 89%);color:#fff;position:relative;border-bottom:2px solid var(--gold);padding:28px 0 30px}
+.entrance-inner{width:min(1160px,calc(100% - 70px))}
+.entrance-intro{text-align:center;margin:0 auto 22px;max-width:860px}
+.entrance-intro h1{font-size:clamp(34px,4vw,57px);line-height:1.15;color:#fff}
 .entrance-intro h1 em{font-style:normal;color:#edcf7b}
-.entrance-intro p{font-size:16px;font-weight:500;color:#cdd6e4;margin-top:10px;letter-spacing:.25px}
-.entrance-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.entrance-intro p{font-size:16px;font-weight:500;color:#cdd6e4;margin-top:9px;letter-spacing:.25px}
 .entrance-panel{position:relative;background:#081426;overflow:hidden;border:1px solid #aa8b4d8c;border-radius:8px;box-shadow:0 18px 42px #0005}
-.stage{position:relative;isolation:isolate;aspect-ratio:1.85;overflow:hidden;background:#07122a}
-.foyer-scene,.technology-scene{position:absolute;inset:0;background-size:100% 100%;background-position:center;background-repeat:no-repeat;transition:transform 2.4s cubic-bezier(.22,.68,.25,1)}
-.foyer-scene{background-image:url('/experience/foyer.webp')}
-.technology-scene{background-image:url('/experience/technology-woman.webp');background-size:cover;background-position:center}
-.door-portal{position:absolute;top:18.1%;left:33%;right:33%;height:58.2%;perspective:650px;perspective-origin:50% 48%;display:flex;z-index:2;transform-style:preserve-3d}
-.door-leaf{height:100%;width:50%;position:relative;background:linear-gradient(110deg,#25344b,#122137 48%,#0b1426);border:2px solid #b99651;box-shadow:inset 0 0 0 3px #152638,inset 0 0 0 5px #98793c,0 3px 5px #0005;transition:transform 1.7s cubic-bezier(.4,0,.2,1),filter 1s;will-change:transform}
+.opening-stage{position:relative}
+.stage{position:relative;isolation:isolate;aspect-ratio:2.05;overflow:hidden;background:#07122a}
+.foyer-scene{position:absolute;inset:0;background:url('/experience/foyer.webp') center/100% 100% no-repeat}
+.door-portal{position:absolute;top:18.1%;left:33%;right:33%;height:58.2%;perspective:850px;perspective-origin:50% 48%;display:flex;z-index:2;transform-style:preserve-3d}
+.door-leaf{height:100%;width:50%;position:relative;background:linear-gradient(110deg,#25344b,#122137 48%,#0b1426);border:2px solid #b99651;box-shadow:inset 0 0 0 3px #152638,inset 0 0 0 5px #98793c,0 3px 5px #0005;will-change:transform}
 .door-left{transform-origin:left center}
 .door-right{transform-origin:right center}
 .door-panel-top,.door-panel-bottom{position:absolute;left:12%;right:12%;border:1px solid #ab8c50;box-shadow:inset 0 0 0 3px #0a192b,inset 0 0 12px #0005;background:linear-gradient(135deg,#253c59,#0d1d31)}
@@ -218,78 +215,83 @@ h3 {line-height:1.3;font-weight:700}
 .door-panel-bottom{bottom:8%;height:38%}
 .door-handle{position:absolute;width:5%;height:14%;top:48%;background:linear-gradient(90deg,#785927,#e7c879 48%,#c49b4b);border-radius:5px;box-shadow:1px 1px 2px #0008}
 .door-left .door-handle{right:11%}.door-right .door-handle{left:11%}
-/* The foreground traveler has an independent two-pose walk cycle. The door
-   animation starts only at the point he reaches the threshold. */
-.entities-stage{--entrance-duration:4.8s}
-.boy-traveler{position:absolute;z-index:4;bottom:4%;left:50%;height:71%;width:43%;transform:translateX(-68%) scale(1);transform-origin:50% 100%;user-select:none;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 5px 4px #0004)}
-.boy-walk-pose,.boy-stride,.walk-frame,.boy-push-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
-.boy-push-pose,.walk-frame-b{opacity:0}
+.entities-stage{--entrance-duration:6.2s}
+.guide-traveler{position:absolute;z-index:4;bottom:4%;left:50%;height:87%;width:53%;transform:translateX(-64%);transform-origin:50% 100%;user-select:none;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 5px 4px #0004)}
+.guide-walk-pose,.guide-stride,.walk-frame,.guide-push-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.guide-push-pose,.walk-frame-b{opacity:0}
 .walk-frame-b{transform:scaleX(-1)}
-.boy-shadow{position:absolute;z-index:3;bottom:4%;left:50%;width:15%;height:3%;border-radius:50%;background:#0005;filter:blur(3px);transform:translateX(-100%);transform-origin:center;will-change:transform,opacity}
-.stage-glow{position:absolute;z-index:5;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,#ffe5ae6e,transparent 65%);opacity:0}
-.entities-panel.phase-walking .boy-traveler{animation:boy-journey var(--entrance-duration) linear both}
-.entities-panel.phase-walking .boy-shadow{animation:boy-shadow-journey var(--entrance-duration) linear both}
-.entities-panel.phase-walking .boy-walk-pose{animation:walk-visibility var(--entrance-duration) steps(1,end) both}
-.entities-panel.phase-walking .boy-push-pose{animation:push-visibility var(--entrance-duration) steps(1,end) both}
-.entities-panel.phase-walking .boy-stride{animation:stride-bob .48s ease-in-out infinite}
-.entities-panel.phase-walking .walk-frame-a{animation:stride-a .48s steps(1,end) infinite}
-.entities-panel.phase-walking .walk-frame-b{animation:stride-b .48s steps(1,end) infinite}
-.entities-panel.phase-walking .door-left{animation:swing-left var(--entrance-duration) both}
-.entities-panel.phase-walking .door-right{animation:swing-right var(--entrance-duration) both}
-.entities-panel.phase-walking .stage-glow{animation:doorway-light var(--entrance-duration) both}
-.entities-panel.phase-open .door-left{transform:rotateY(-105deg)}
-.entities-panel.phase-open .door-right{transform:rotateY(105deg)}
-.entities-panel.phase-open .boy-traveler,.entities-panel.phase-open .boy-shadow{opacity:0}
-.entities-panel.phase-open .stage-glow{opacity:.12}
-.replay-entrance{position:absolute;top:12px;right:12px;z-index:6;border:1px solid #d7b96b8f;border-radius:4px;background:#0b1930e8;color:#f4dfab;padding:7px 10px;cursor:pointer;font-size:12px;font-weight:600}
-.replay-entrance:hover{background:#233953}
-@keyframes boy-journey{
-  0%,4%{transform:translate(-68%,0) scale(1);opacity:1}
-  14%{transform:translate(-62%,-6%) scale(.9);opacity:1}
-  24%{transform:translate(-57%,-12%) scale(.79);opacity:1}
-  35%{transform:translate(-53%,-19%) scale(.67);opacity:1}
-  46%,53%{transform:translate(-50%,-25%) scale(.58);opacity:1}
-  72%{transform:translate(-50%,-26%) scale(.56);opacity:1}
-  80%{transform:translate(-50%,-31%) scale(.49);opacity:1}
-  90%{transform:translate(-50%,-40%) scale(.38);opacity:1}
-  96%{transform:translate(-50%,-45%) scale(.32);opacity:.85}
-  100%{transform:translate(-50%,-49%) scale(.28);opacity:0}
+.guide-shadow{position:absolute;z-index:3;bottom:4%;left:50%;width:10%;height:3%;border-radius:50%;background:#0006;filter:blur(4px);transform:translateX(-124%);transform-origin:center;will-change:transform,opacity}
+.stage-glow{position:absolute;z-index:5;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,#ffe5ae90,transparent 65%);opacity:0}
+.phase-walking .guide-traveler{animation:guide-journey var(--entrance-duration) linear both}
+.phase-walking .guide-shadow{animation:guide-shadow-journey var(--entrance-duration) linear both}
+.phase-walking .guide-walk-pose{animation:walk-visibility var(--entrance-duration) steps(1,end) both}
+.phase-walking .guide-push-pose{animation:push-visibility var(--entrance-duration) steps(1,end) both}
+.phase-walking .guide-stride{animation:stride-bob .55s ease-in-out infinite}
+.phase-walking .walk-frame-a{animation:stride-a .55s steps(1,end) infinite}
+.phase-walking .walk-frame-b{animation:stride-b .55s steps(1,end) infinite}
+.phase-walking .door-left{animation:swing-left var(--entrance-duration) both}
+.phase-walking .door-right{animation:swing-right var(--entrance-duration) both}
+.phase-walking .stage-glow{animation:doorway-light var(--entrance-duration) both}
+@keyframes guide-journey{
+  0%,3%{transform:translate(-64%,0) scale(1);opacity:1}
+  13%{transform:translate(-59%,-6%) scale(.91);opacity:1}
+  25%{transform:translate(-55%,-12%) scale(.79);opacity:1}
+  36%{transform:translate(-52%,-18%) scale(.67);opacity:1}
+  46%,53%{transform:translate(-50%,-23%) scale(.54);opacity:1}
+  72%{transform:translate(-50%,-24%) scale(.53);opacity:1}
+  81%{transform:translate(-50%,-28%) scale(.46);opacity:1}
+  91%{transform:translate(-50%,-36%) scale(.36);opacity:1}
+  98%{transform:translate(-50%,-45%) scale(.27);opacity:.15}
+  100%{transform:translate(-50%,-47%) scale(.25);opacity:0}
 }
-@keyframes boy-shadow-journey{
-  0%,4%{transform:translate(-100%,0) scale(1);opacity:.9}
-  46%,53%{transform:translate(-50%,-585%) scale(.59);opacity:.8}
-  72%{transform:translate(-50%,-610%) scale(.56);opacity:.7}
-  90%{transform:translate(-50%,-940%) scale(.38);opacity:.4}
-  100%{transform:translate(-50%,-1160%) scale(.28);opacity:0}
+@keyframes guide-shadow-journey{
+  0%,3%{transform:translate(-124%,0) scale(1);opacity:.9}
+  46%,53%{transform:translate(-50%,-634%) scale(.54);opacity:.8}
+  72%{transform:translate(-50%,-660%) scale(.53);opacity:.7}
+  91%{transform:translate(-50%,-1044%) scale(.36);opacity:.4}
+  100%{transform:translate(-50%,-1300%) scale(.25);opacity:0}
 }
 @keyframes walk-visibility{0%{opacity:1}46%{opacity:0}74%{opacity:1}100%{opacity:1}}
 @keyframes push-visibility{0%{opacity:0}46%{opacity:1}74%{opacity:0}100%{opacity:0}}
 @keyframes stride-a{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
 @keyframes stride-b{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
-@keyframes stride-bob{0%,100%{transform:translateY(0) rotate(-.6deg)}25%{transform:translateY(-2%) rotate(0)}50%{transform:translateY(0) rotate(.6deg)}75%{transform:translateY(-2%) rotate(0)}}
-@keyframes swing-left{0%,49%{transform:rotateY(0)}57%{transform:rotateY(-12deg)}73%,100%{transform:rotateY(-105deg)}}
-@keyframes swing-right{0%,49%{transform:rotateY(0)}57%{transform:rotateY(12deg)}73%,100%{transform:rotateY(105deg)}}
-@keyframes doorway-light{0%,49%{opacity:0}73%{opacity:.26}100%{opacity:.12}}
-.technology-stage{background:#10233e}
-.technology-stage::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent 25%,#08172d18 49%,#08172dad 100%);pointer-events:none}
-.tech-stage-light{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 77% 43%,#efd18455,transparent 49%);opacity:.18;transition:opacity 1.2s}
-.stage-product-stack{position:absolute;z-index:3;right:5%;top:10%;height:80%;width:35%;display:flex;flex-direction:column;gap:7%;justify-content:center}
-.stage-product{flex:1;min-height:0;padding:8px 11px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #a88e54;border-radius:5px;box-shadow:0 4px 12px #0005;transform:translateX(0);opacity:.92;transition:transform .75s,opacity .75s,box-shadow .75s}
-.stage-product img{width:100%;height:100%;object-fit:contain}
-.phase-opening .tech-stage-light,.phase-open .tech-stage-light{opacity:1}
-.phase-opening .stage-product,.phase-open .stage-product{opacity:1;transform:translateX(-8px) scale(1.05);box-shadow:0 0 18px #f6d27b66}
-.phase-opening .stage-product:nth-child(2){transition-delay:.12s}.phase-opening .stage-product:nth-child(3){transition-delay:.24s}
-.phase-opening .technology-scene,.phase-open .technology-scene{transform:scale(1.035)}
-.panel-caption{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 20px 20px;border-top:1px solid #b99a5c66;background:linear-gradient(115deg,#142742,#0b1930)}
-.panel-caption h2{font-family:Georgia,serif;font-size:clamp(23px,2.25vw,32px);line-height:1.15;color:white;letter-spacing:-.03em}
-.panel-caption p{color:#bdcbe0;font-size:14px;line-height:1.5;margin-top:6px;max-width:345px}
-.entrance-button{display:inline-flex;align-items:center;justify-content:center;text-align:center;background:#e6c66c;color:#0b1930;font-size:14px;font-weight:700;border:1px solid #e6c66c;padding:13px 18px;min-height:46px;white-space:nowrap;cursor:pointer;border-radius:4px;transition:background .2s,transform .2s}
+@keyframes stride-bob{0%,100%{transform:translateY(0) rotate(-.5deg)}25%{transform:translateY(-1.4%) rotate(0)}50%{transform:translateY(0) rotate(.5deg)}75%{transform:translateY(-1.4%) rotate(0)}}
+@keyframes swing-left{0%,49%{transform:rotateY(0)}57%{transform:rotateY(-15deg)}73%,100%{transform:rotateY(-105deg)}}
+@keyframes swing-right{0%,49%{transform:rotateY(0)}57%{transform:rotateY(15deg)}73%,100%{transform:rotateY(105deg)}}
+@keyframes doorway-light{0%,49%{opacity:0}73%{opacity:.28}92%{opacity:.2}100%{opacity:.7}}
+.intro-control,.replay-entrance{border:1px solid #d7b96b8f;border-radius:4px;background:#0b1930ef;color:#f4dfab;padding:10px 13px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.intro-control{position:absolute;top:14px;right:14px;z-index:6}
+.intro-control:hover,.replay-entrance:hover{background:#233953}
+.intro-control:focus-visible,.replay-entrance:focus-visible{outline:3px solid white;outline-offset:3px}
+.welcome-view{display:none;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);min-height:490px;background:linear-gradient(130deg,#162a48,#09182b);scroll-margin-top:16px}
+.phase-open .opening-stage{display:none}
+.phase-open .welcome-view{display:grid;animation:welcome-in .6s ease-out both}
+@keyframes welcome-in{from{opacity:0}to{opacity:1}}
+.welcome-portrait{position:relative;overflow:hidden;min-height:100%;isolation:isolate}
+.welcome-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:27% center}
+.portrait-shade{position:absolute;inset:0;background:linear-gradient(0deg,#061223e8 0%,#06122388 13%,transparent 43%);pointer-events:none}
+.portrait-caption{position:absolute;bottom:20px;left:24px;right:15px;line-height:1.2;font-size:18px;color:#fff}
+.portrait-caption strong{display:block;font-family:Georgia,serif;font-weight:500;color:#f5d784;font-size:clamp(27px,3vw,43px);margin-top:5px}
+.welcome-directory{padding:25px 27px 27px}
+.directory-title{display:flex;justify-content:space-between;align-items:flex-start;gap:13px;margin-bottom:18px}
+.directory-title h2{font-size:clamp(28px,3vw,40px);color:#fff}
+.directory-title p{font-size:15px;color:#cad6e4;margin-top:6px}
+.entity-logo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.entity-logo-tile{display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:#fff;border:1px solid #c5ab6e;border-radius:5px;padding:9px 8px 10px;color:#13253f;min-width:0;min-height:116px;transition:transform .18s,box-shadow .18s,border-color .18s;text-align:center}
+.entity-logo-tile:hover{border-color:#f2cc74;transform:translateY(-3px);box-shadow:0 7px 20px #0005}
+.entity-logo-tile:focus-visible{outline:3px solid #f5d784;outline-offset:3px}
+.entity-logo-art{width:100%;height:75px;display:flex;justify-content:center;align-items:center;overflow:hidden;background:white}
+.entity-logo-art img{display:block;width:100%;height:100%;object-fit:contain}
+.entity-logo-art.logo-infraas img{transform:scale(1.32)}
+.entity-logo-art.logo-enterprises img{transform:scale(1.10)}
+.entity-logo-art.logo-studios{background:#f8f3e9}
+.entity-logo-name{display:flex;align-items:center;justify-content:center;min-height:30px;font-size:13px;font-weight:700;line-height:1.2;margin-top:5px;overflow-wrap:anywhere}
+.entrance-footer{display:flex;justify-content:center;gap:12px;padding:14px 18px;border-top:1px solid #b99a5c66;background:linear-gradient(115deg,#142742,#0b1930)}
+.entrance-button{display:inline-flex;align-items:center;justify-content:center;text-align:center;background:#e6c66c;color:#0b1930;font-size:14px;font-weight:700;border:1px solid #e6c66c;padding:11px 18px;min-height:46px;cursor:pointer;border-radius:4px;transition:background .2s,transform .2s}
 .entrance-button:hover{background:#f6dda1;transform:translateY(-1px)}
-.entrance-button:disabled{cursor:wait;background:#c4ab67;transform:none;opacity:.9}
+.entrance-secondary{background:transparent;color:#f1dfa8;border-color:#b99a5c}
+.entrance-secondary:hover{background:#24354b}
 .entrance-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.direct-links{display:flex;justify-content:center;align-items:center;gap:15px;margin-top:23px;font-size:14px;color:#bfcadb;flex-wrap:wrap}
-.direct-links a{color:#ead080;text-decoration:underline;text-underline-offset:4px;font-weight:600}
-.direct-line{height:14px;width:1px;background:#59667a}
 #entities,#products{scroll-margin-top:20px}
 #entity-heading:focus,#product-heading:focus{outline:none}
 .vertical-card:focus-visible,.product-card:focus-visible{outline:3px solid #a17d28;outline-offset:4px}
@@ -304,22 +306,40 @@ h3 {line-height:1.3;font-weight:700}
 .product-info>p:not(.sector){color:var(--muted);font-size:15px;margin-bottom:22px}
 .product-info .visit-link{margin-top:auto}
 .technology-products{margin-top:40px}
-@media(max-width:1060px){.panel-caption{align-items:flex-start;flex-direction:column;gap:14px}.entrance-button{width:100%}}
+
+@media(max-width:900px){
+  .welcome-view{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);min-height:430px}
+  .welcome-directory{padding:20px 16px}
+  .entity-logo-grid{gap:8px}
+  .entity-logo-tile{padding:8px 5px;min-height:108px}
+  .entity-logo-art{height:65px}
+  .entity-logo-name{font-size:12px}
+  .directory-title{flex-wrap:wrap;gap:10px}
+}
 @media(max-width:700px){
-  .entrance{padding:27px 0 23px}
+  .entrance{padding:22px 0 23px}
   .entrance-inner{width:calc(100% - 28px)}
-  .entrance-intro{margin-bottom:21px;padding:0 8px}
-  .entrance-intro h1{font-size:37px}
+  .entrance-intro{margin-bottom:18px;padding:0 8px}
+  .entrance-intro h1{font-size:clamp(30px,7.7vw,40px)}
   .entrance-intro p{font-size:14px}
-  .entrance-grid{grid-template-columns:1fr;gap:17px}
-  .panel-caption{flex-direction:row;align-items:center;gap:14px;padding:15px}
-  .panel-caption h2{font-size:23px}
-  .panel-caption p{font-size:13px}
-  .entrance-button{width:auto;font-size:13px;padding:11px 12px;white-space:normal;flex:none;max-width:135px}
-  .direct-links{gap:10px;font-size:13px;margin-top:20px}
+  .stage{aspect-ratio:1.7}
+  .welcome-view{grid-template-columns:1fr;min-height:0}
+  .welcome-portrait{min-height:0;aspect-ratio:1.8}
+  .welcome-portrait img{object-position:18% 38%}
+  .portrait-caption{left:16px;bottom:13px;font-size:15px}
+  .portrait-caption strong{font-size:30px}
+  .welcome-directory{padding:18px 12px 20px}
+  .directory-title{margin-bottom:14px}
+  .directory-title h2{font-size:29px}
+  .directory-title p{font-size:14px}
+  .entity-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .entity-logo-tile{min-height:112px}
+  .entity-logo-art{height:69px}
+  .entity-logo-name{font-size:13px}
+  .intro-control{top:9px;right:9px;padding:8px 10px;font-size:12px}
+  .entrance-footer{padding:12px;gap:8px}
+  .entrance-button{padding:10px 12px;font-size:13px;flex:1;line-height:1.25}
   .product-grid{grid-template-columns:1fr;gap:16px}
   .product-logo{height:155px}
-  .stage-product{padding:5px 7px}
 }
-@media(max-width:375px){.panel-caption{flex-direction:column;align-items:stretch}.entrance-button{max-width:none;width:100%}.entrance-intro h1{font-size:31px}}
-@media(prefers-reduced-motion:reduce){.door-leaf,.boy-traveler,.boy-shadow,.foyer-scene,.technology-scene,.stage-product,.stage-glow,.tech-stage-light{transition:none!important;animation:none!important}.boy-traveler,.boy-shadow{opacity:0}.entities-panel .door-left{transform:rotateY(-105deg)}.entities-panel .door-right{transform:rotateY(105deg)}}
+@media(prefers-reduced-motion:reduce){.phase-open .welcome-view{animation:none}.phase-walking .guide-traveler,.phase-walking .guide-shadow,.phase-walking .door-leaf,.phase-walking .stage-glow{animation:none!important}}
