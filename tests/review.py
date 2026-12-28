@@ -35,6 +35,12 @@ with sync_playwright() as p:
         products=page.locator(".product-card").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in products]==["https://kaynest.in","https://kaycraft.in","https://kayleo.in"]
         assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in products)
+        kayleo=page.get_by_role("link",name="Visit Kayleo Studio website (opens in a new tab)")
+        assert kayleo.count()==1
+        assert kayleo.locator(".kayleo-logo-crop img").get_attribute("src")=="/brands/kayleo-studio-poster.webp"
+        kayleo.locator("img").evaluate("(i)=>{i.loading='eager';}")
+        page.wait_for_function("document.querySelector('.kayleo-logo-crop img').complete && document.querySelector('.kayleo-logo-crop img').naturalWidth===2048")
+        assert kayleo.locator("h3").inner_text()=="Kayleo Studio"
         page.wait_for_selector(".single-entrance.phase-opening")
         film=page.locator("video.welcome-film")
         page.wait_for_function("document.querySelector('.welcome-film').currentTime > 0.3")

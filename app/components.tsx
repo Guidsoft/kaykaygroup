@@ -66,7 +66,9 @@ export function VerticalGrid() {
 
 export function ProductGrid() {
   return <div className="product-grid">{products.map(p=><a className="product-card" href={p.href} target="_blank" rel="noopener noreferrer" key={p.name} aria-label={`Visit ${p.name} website (opens in a new tab)`}>
-    <div className="product-logo"><Image src={`/brands/${p.logo}`} alt={p.name+" logo"} width={320} height={140} sizes="(max-width:640px) 80vw, 26vw"/></div>
+    <div className="product-logo">{p.logoCrop==="kayleo-studio"
+      ? <span className="kayleo-logo-crop"><Image src={`/brands/${p.logo}`} alt="KAYLEO Studio logo" width={2048} height={1152} sizes="(max-width:640px) 90vw, 50vw" /></span>
+      : <Image src={`/brands/${p.logo}`} alt={p.name+" logo"} width={320} height={140} sizes="(max-width:640px) 80vw, 26vw"/>}</div>
     <div className="product-info"><p className="sector">{p.role}</p><h3>{p.name}</h3><p>{p.description}</p><span className="visit-link">Visit website <Arrow external/></span></div>
   </a>)}</div>;
 }

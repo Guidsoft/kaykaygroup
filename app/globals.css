@@ -317,6 +317,10 @@ h3 {line-height:1.3;font-weight:700}
 .product-card:hover{border-color:#b2a17c;box-shadow:0 10px 30px #10233e0e}
 .product-logo{display:flex;align-items:center;justify-content:center;height:165px;padding:25px 32px;border-bottom:1px solid #ebeef2}
 .product-logo img{max-width:260px;width:100%;height:100%;object-fit:contain}
+/* Show only the original logo lockup from the supplied poster, without
+   redrawing or stretching the artwork. Source region: x=84..984, y=0..198. */
+.kayleo-logo-crop{position:relative;display:block;width:100%;max-width:290px;aspect-ratio:900/198;overflow:hidden;flex-shrink:0}
+.kayleo-logo-crop img{position:absolute;left:-9.333333%;top:0;width:227.555556%;height:auto;max-width:none;object-fit:initial}
 .product-info{padding:22px;display:flex;flex-direction:column;flex:1}
 .product-info h3{font-size:22px;margin:8px 0 10px}
 .product-info>p:not(.sector){color:var(--muted);font-size:15px;margin-bottom:22px}

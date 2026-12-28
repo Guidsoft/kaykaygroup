@@ -18,7 +18,7 @@ export const verticals: Vertical[] = [
 export const products = [
   {name:"Kaynest",role:"Human resources management",description:"Tools for employee management and HR operations.",href:"https://kaynest.in",logo:"kaynest.png"},
   {name:"Kaycraft",role:"Career development",description:"AI-enabled resume building and career tools.",href:"https://kaycraft.in",logo:"kaycraft.png"},
-  {name:"Kayleo",role:"Customer relationship management",description:"Business relationship management, lead tracking and sales workflows.",href:"https://kayleo.in",logo:"kayleo.png"}
+  {name:"Kayleo Studio",role:"Modular business growth platform",description:"Business growth tools for marketing, CRM, customer engagement and workflow automation.",href:"https://kayleo.in",logo:"kayleo-studio-poster.webp",logoCrop:"kayleo-studio"}
 ];
 export const nav = [
   {label:"About",href:"/about/"},
