@@ -39,7 +39,13 @@ with sync_playwright() as p:
         film=page.locator("video.welcome-film")
         page.wait_for_function("document.querySelector('.welcome-film').currentTime > 0.3")
         assert film.evaluate("(v)=>v.muted && v.playsInline && v.duration>3 && v.duration<5")
-        page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
+        page.wait_for_selector(".single-entrance.phase-presenting")
+        assert page.locator(".entity-logo-grid[data-animate='true']").count()==1
+        assert page.locator(".entity-logo-grid").get_attribute("inert") is not None
+        timing=page.locator(".entity-logo-tile").evaluate_all("(cards)=>cards.map(c=>[c.dataset.effect,parseFloat(getComputedStyle(c).animationDelay)])")
+        assert len({a[0] for a in timing})==len(expected),timing
+        assert all(timing[i][1]<timing[i+1][1] for i in range(len(timing)-1)),timing
+        page.wait_for_selector(".single-entrance.phase-open",timeout=12000)
         assert page.evaluate("location.hash")==""
         assert page.locator(".welcome-view").is_visible()
         assert page.locator("img[src='/experience/entity-welcome-guide.webp']").is_visible()
@@ -49,7 +55,7 @@ with sync_playwright() as p:
 
         page.get_by_role("button",name="Replay entrance").click()
         page.wait_for_selector(".single-entrance.phase-opening")
-        page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
+        page.wait_for_selector(".single-entrance.phase-open",timeout=12000)
         page.goto(BASE,wait_until="load")
         page.get_by_role("link",name="Our technology products",exact=True).click()
         page.wait_for_function("location.hash==='#products'")
@@ -68,7 +74,7 @@ with sync_playwright() as p:
         page.locator("img").evaluate_all("(imgs)=>imgs.forEach(i=>i.loading='eager')")
         page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
         for img in page.locator("img").all(): img.evaluate("(i)=>i.decode()")
-        page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
+        page.wait_for_selector(".single-entrance.phase-open",timeout=12000)
         page.screenshot(path=f"/tmp/kkg-{width}.png",full_page=True)
         page.close()
         print(f"PASS: {width}px, 10 routes, no overflow, original images load, exact ordered external links, nav")

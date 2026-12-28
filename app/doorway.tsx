@@ -1,14 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { verticals } from "./data";
 
-type EntrancePhase = "ready" | "opening" | "open";
+type EntrancePhase = "ready" | "opening" | "presenting" | "open";
+const transitions=["fade","swivel","zoom","fly","wipe","float","flip","spin","grow"] as const;
+const LEAD_MS=180;
+const MOVE_MS=560;
 
 export default function Doorway() {
   const [phase,setPhase]=useState<EntrancePhase>("ready");
   const [motionReduced,setMotionReduced]=useState(false);
   const stageRef=useRef<HTMLDivElement>(null);
   const filmRef=useRef<HTMLVideoElement>(null);
+  const gridRef=useRef<HTMLDivElement>(null);
+  const originRef=useRef<HTMLSpanElement>(null);
   const skipRequested=useRef(false);
   const revealTarget=useRef<"entities"|"products"|null>(null);
 
@@ -74,6 +79,36 @@ export default function Doorway() {
     return ()=>{cancelled=true;clearTimeout(timeout);film.pause();};
   },[phase]);
 
+  // Anchor each incoming card at the visibly open doorway, then give it
+  // its own path to its real grid slot. The order and count are data-driven.
+  useLayoutEffect(()=>{
+    if(phase!=="presenting")return;
+    const grid=gridRef.current,origin=originRef.current;
+    if(!grid||!origin){setPhase("open");return;}
+    const cards=Array.from(grid.querySelectorAll<HTMLElement>(".entity-logo-tile"));
+    if(!cards.length){setPhase("open");return;}
+    const door=origin.getBoundingClientRect();
+    const stagger=Math.min(420,Math.max(180,3400/Math.max(1,cards.length-1)));
+    cards.forEach((card,index)=>{
+      const rect=card.getBoundingClientRect();
+      card.style.setProperty("--from-x",`${door.x-rect.x-rect.width/2}px`);
+      card.style.setProperty("--from-y",`${door.y-rect.y-rect.height/2}px`);
+      card.style.setProperty("--entry-delay",`${LEAD_MS+index*stagger}ms`);
+      card.style.setProperty("--entry-duration",`${MOVE_MS}ms`);
+    });
+    grid.dataset.animate="true";
+    const finish=()=>{
+      setPhase("open");
+    };
+    const timer=setTimeout(finish,LEAD_MS+(cards.length-1)*stagger+MOVE_MS+75);
+    window.addEventListener("resize",finish);
+    return ()=>{
+      clearTimeout(timer);
+      window.removeEventListener("resize",finish);
+      delete grid.dataset.animate;
+    };
+  },[phase]);
+
   function reveal(target?:"entities"|"products"){
     skipRequested.current=true;
     if(target&&phase==="open"){
@@ -103,28 +138,30 @@ export default function Doorway() {
         <p>Building Businesses. Empowering Lives.</p>
       </div>
       <div className={`entrance-panel single-entrance phase-${phase}`}>
-        <div className="opening-stage" inert={phase==="open"} aria-hidden={phase==="open"?true:undefined}>
+        <div className="opening-stage" inert={phase==="open"||phase==="presenting"} aria-hidden={phase==="open"||phase==="presenting"?true:undefined}>
           <div ref={stageRef} className="stage entities-stage" aria-hidden="true">
             <video ref={filmRef} className="welcome-film" muted playsInline preload="auto"
               poster="/experience/welcome-door-poster.webp"
               onTimeUpdate={event=>{
-                // Reveal the actual choices as her hand opens to invite visitors,
-                // rather than holding the final pose with an empty doorway.
-                if(phase==="opening"&&event.currentTarget.currentTime>=2.35)setPhase("open");
+                // Once the door is open and she makes her invitation, each
+                // real entity emerges from the doorway in its own transition.
+                if(phase==="opening"&&event.currentTarget.currentTime>=2.6)setPhase(motionReduced?"open":"presenting");
               }}
-              onEnded={()=>setPhase("open")} onError={()=>setPhase("open")}>
+              onEnded={()=>{if(phase==="opening")setPhase(motionReduced?"open":"presenting");}} onError={()=>setPhase("open")}>
               <source src="/experience/welcome-door.mp4" type="video/mp4"/>
             </video>
           </div>
           <button type="button" onClick={()=>reveal("entities")} className="intro-control">Skip animation</button>
         </div>
         <div className="welcome-view" id="entities" aria-labelledby="entity-heading">
+          <div className="entity-reveal-portal" aria-hidden="true"><span className="portal-origin" ref={originRef}/></div>
           <div className="welcome-directory">
             <div className="directory-title"><div><h2 id="entity-heading" tabIndex={-1}>Our Entities</h2><p>Select a logo to visit its website.</p></div>
+              {phase==="presenting"&&<button className="replay-entrance" type="button" onClick={()=>reveal("entities")}>Skip animation</button>}
               {phase==="open"&&!motionReduced&&<button className="replay-entrance" type="button" onClick={replay}>Replay entrance</button>}
             </div>
-            <div className="entity-logo-grid">
-              {verticals.map(v=><a className="entity-logo-tile" key={v.name} href={v.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${v.name} website (opens in a new tab)`}>
+            <div ref={gridRef} className="entity-logo-grid" inert={phase==="presenting"} aria-busy={phase==="presenting"}>
+              {verticals.map((v,index)=><a data-effect={transitions[index%transitions.length]} className="entity-logo-tile" key={v.name} href={v.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${v.name} website (opens in a new tab)`}>
                 <span className={`entity-logo-art logo-${v.logo.split(".")[0]}`}><img src={`/brands/${v.logo}`} alt={v.name==="Kay Kay Pathways"?"INVIKTUS logo":`${v.name} logo`}/></span>
                 <span className="entity-logo-name">{v.name}</span>
               </a>)}
