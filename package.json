@@ -1,0 +1,9 @@
+{
+  "name": "kay-kay-group-connect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Centralised WhatsApp Cloud API webhook for Kay Kay Group",
+  "engines": {"node": ">=22.13.0"},
+  "scripts": {"start": "node server.mjs", "build": "node --check server.mjs && node --check routes.mjs", "test": "node --test tests/*.test.mjs"}
+}

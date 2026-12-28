@@ -1,4 +1,0 @@
-User-Agent: *
-Allow: /
-
-Sitemap: https://kaykaygroup.in/sitemap.xml
