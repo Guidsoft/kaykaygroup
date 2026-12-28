@@ -24,7 +24,8 @@ with sync_playwright() as p:
             assert not errors,(route,errors)
         page.goto(BASE,wait_until="load")
         assert page.locator(".door-portal .door-leaf").count()==1
-        assert page.locator("img.guide-smile-pose").count()==1
+        assert page.locator("img.stationary-guide").count()==1
+        assert page.locator(".guide-walk-pose,.guide-step-pose,.guide-turn-pose").count()==0
         assert page.locator(".entity-logo-tile").count()==len(expected)
         links=page.locator(".entity-logo-tile").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in links]==expected,links
@@ -34,14 +35,23 @@ with sync_playwright() as p:
         products=page.locator(".product-card").evaluate_all("(links)=>links.map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))")
         assert [a["href"] for a in products]==["https://kaynest.in","https://kaycraft.in","https://kayleo.in"]
         assert all(a["target"]=="_blank" and "noopener" in a["rel"] for a in products)
-        page.wait_for_selector(".single-entrance.phase-walking, .single-entrance.phase-open")
-        page.wait_for_selector(".single-entrance.phase-open",timeout=10000)
+        page.wait_for_selector(".single-entrance.phase-opening")
+        guide=page.locator(".stationary-guide")
+        original=guide.bounding_box()
+        door=page.locator(".single-door")
+        closed=door.bounding_box()
+        page.wait_for_timeout(1900)
+        later=guide.bounding_box()
+        assert all(abs(original[k]-later[k])<1 for k in ("x","y","width","height")),(original,later)
+        swung=door.bounding_box()
+        assert swung["width"]<closed["width"],(closed,swung)
+        page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
         assert page.evaluate("location.hash")==""
         assert page.locator(".welcome-view").is_visible()
         assert page.locator(".entity-logo-tile").first.is_visible()
         page.get_by_role("button",name="Replay entrance").click()
-        page.wait_for_selector(".single-entrance.phase-walking")
-        page.wait_for_selector(".single-entrance.phase-open",timeout=10000)
+        page.wait_for_selector(".single-entrance.phase-opening")
+        page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
         page.goto(BASE,wait_until="load")
         page.get_by_role("link",name="Our technology products",exact=True).click()
         page.wait_for_function("location.hash==='#products'")
@@ -59,7 +69,7 @@ with sync_playwright() as p:
         page.locator("img").evaluate_all("(imgs)=>imgs.forEach(i=>i.loading='eager')")
         page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
         for img in page.locator("img").all(): img.evaluate("(i)=>i.decode()")
-        page.wait_for_selector(".single-entrance.phase-open",timeout=10000)
+        page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
         page.screenshot(path=f"/tmp/kkg-{width}.png",full_page=True)
         page.close()
         print(f"PASS: {width}px, 10 routes, no overflow, original images load, exact ordered external links, nav")

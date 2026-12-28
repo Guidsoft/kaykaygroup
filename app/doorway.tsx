@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { verticals } from "./data";
 
-type EntrancePhase = "ready" | "walking" | "open";
+type EntrancePhase = "ready" | "opening" | "open";
 
 export default function Doorway() {
   const [phase,setPhase]=useState<EntrancePhase>("ready");
@@ -24,7 +24,7 @@ export default function Doorway() {
       observer?.disconnect();
       await Promise.allSettled(Array.from(stage.querySelectorAll("img")).map(image=>image.decode()));
       if(stopped||skipRequested.current) return;
-      setPhase(motion.matches?"open":"walking");
+      setPhase(motion.matches?"open":"opening");
     };
     const respectMotion=()=>{
       setMotionReduced(motion.matches);
@@ -62,8 +62,8 @@ export default function Doorway() {
 
   // If animation events are interrupted by an environment, never strand visitors.
   useEffect(()=>{
-    if(phase!=="walking")return;
-    const timer=setTimeout(()=>setPhase("open"),7800);
+    if(phase!=="opening")return;
+    const timer=setTimeout(()=>setPhase("open"),5000);
     return ()=>clearTimeout(timer);
   },[phase]);
 
@@ -85,7 +85,7 @@ export default function Doorway() {
   function replay(){
     revealTarget.current=null;
     history.replaceState(null,"",location.pathname+location.search);
-    setPhase("walking");
+    setPhase("opening");
   }
 
   return <section className="entrance" aria-labelledby="entrance-title">
@@ -99,19 +99,10 @@ export default function Doorway() {
           <div ref={stageRef} className="stage entities-stage" aria-hidden="true">
             <div className="foyer-scene"/>
             <div className="door-portal">
-              <div className="door-leaf single-door"><div className="door-panel-top"/><div className="door-panel-bottom"/><div className="door-handle"/></div>
+              <div className="door-leaf single-door" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==="door-welcome")setPhase("open");}}><div className="door-panel-top"/><div className="door-panel-bottom"/><div className="door-handle"/></div>
             </div>
             <div className="guide-shadow"/>
-            <div className="guide-traveler" onAnimationEnd={event=>{
-              if(event.target===event.currentTarget&&event.animationName==="guide-journey")setPhase("open");
-            }}>
-              <div className="guide-walk-pose"><div className="guide-stride">
-                <img className="walk-frame walk-frame-a" src="/experience/woman-walk.webp" alt=""/>
-                <img className="walk-frame walk-frame-b" src="/experience/woman-walk.webp" alt=""/>
-              </div></div>
-              <img className="guide-turn-pose" src="/experience/woman-turn.webp" alt=""/>
-              <img className="guide-smile-pose" src="/experience/woman-smile.webp" alt=""/>
-            </div>
+            <img className="guide-smile-pose stationary-guide" src="/experience/woman-smile.webp" alt=""/>
             <div className="stage-glow"/>
           </div>
           <button type="button" onClick={()=>reveal("entities")} className="intro-control">Skip animation</button>
