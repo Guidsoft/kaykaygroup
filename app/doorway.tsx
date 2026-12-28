@@ -10,8 +10,10 @@ const MOVE_MS=560;
 export default function Doorway() {
   const [phase,setPhase]=useState<EntrancePhase>("ready");
   const [motionReduced,setMotionReduced]=useState(false);
+  const [soundActive,setSoundActive]=useState(false);
   const stageRef=useRef<HTMLDivElement>(null);
   const filmRef=useRef<HTMLVideoElement>(null);
+  const soundRef=useRef<HTMLAudioElement>(null);
   const gridRef=useRef<HTMLDivElement>(null);
   const originRef=useRef<HTMLSpanElement>(null);
   const skipRequested=useRef(false);
@@ -34,7 +36,7 @@ export default function Doorway() {
     };
     const respectMotion=()=>{
       setMotionReduced(motion.matches);
-      if(motion.matches){observer?.disconnect();started=true;setPhase("open");}
+      if(motion.matches){observer?.disconnect();started=true;stopSound();setPhase("open");}
     };
     respectMotion();
     // Anchored visitors can go straight to the relevant directory.
@@ -109,7 +111,21 @@ export default function Doorway() {
     };
   },[phase]);
 
+  // The welcome sound is an opt-in, one-shot effect, never autoplayed.
+  // Skipping, muting, reduced-motion changes and silent replay stop it.
+  function stopSound(){
+    const sound=soundRef.current;
+    if(sound){sound.pause();sound.currentTime=0;}
+    setSoundActive(false);
+  }
+
+  useEffect(()=>{
+    const sound=soundRef.current;
+    return ()=>sound?.pause();
+  },[]);
+
   function reveal(target?:"entities"|"products"){
+    stopSound();
     skipRequested.current=true;
     if(target&&phase==="open"){
       const section=document.getElementById(target);
@@ -124,7 +140,15 @@ export default function Doorway() {
     setPhase("open");
   }
 
-  function replay(){
+  function replay(withSound=false){
+    stopSound();
+    if(withSound&&!motionReduced&&soundRef.current){
+      const sound=soundRef.current;
+      sound.volume=.65;
+      sound.currentTime=0;
+      setSoundActive(true);
+      void sound.play().catch(()=>setSoundActive(false));
+    }
     revealTarget.current=null;
     history.replaceState(null,"",location.pathname+location.search);
     if(filmRef.current)filmRef.current.currentTime=0;
@@ -138,6 +162,7 @@ export default function Doorway() {
         <p>Building Businesses. Empowering Lives.</p>
       </div>
       <div className={`entrance-panel single-entrance phase-${phase}`}>
+        <audio ref={soundRef} src="/experience/welcome-sound.mp3" preload="metadata" onEnded={()=>setSoundActive(false)} onError={()=>setSoundActive(false)}/>
         <div className="opening-stage" inert={phase==="open"||phase==="presenting"} aria-hidden={phase==="open"||phase==="presenting"?true:undefined}>
           <div ref={stageRef} className="stage entities-stage" aria-hidden="true">
             <video ref={filmRef} className="welcome-film" muted playsInline preload="auto"
@@ -145,20 +170,26 @@ export default function Doorway() {
               onTimeUpdate={event=>{
                 // Once the door is open and she makes her invitation, each
                 // real entity emerges from the doorway in its own transition.
-                if(phase==="opening"&&event.currentTarget.currentTime>=2.6)setPhase(motionReduced?"open":"presenting");
+                if(phase==="opening"&&event.currentTarget.currentTime>=3.25)setPhase(motionReduced?"open":"presenting");
               }}
               onEnded={()=>{if(phase==="opening")setPhase(motionReduced?"open":"presenting");}} onError={()=>setPhase("open")}>
               <source src="/experience/welcome-door.mp4" type="video/mp4"/>
             </video>
           </div>
-          <button type="button" onClick={()=>reveal("entities")} className="intro-control">Skip animation</button>
+          <div className="intro-controls">
+            {soundActive&&<button type="button" onClick={stopSound} className="intro-control">Mute sound</button>}
+            <button type="button" onClick={()=>reveal("entities")} className="intro-control">Skip animation</button>
+          </div>
         </div>
         <div className="welcome-view" id="entities" aria-labelledby="entity-heading">
           <div className="entity-reveal-portal" aria-hidden="true"><span className="portal-origin" ref={originRef}/></div>
           <div className="welcome-directory">
             <div className="directory-title"><div><h2 id="entity-heading" tabIndex={-1}>Our Entities</h2><p>Select a logo to visit its website.</p></div>
-              {phase==="presenting"&&<button className="replay-entrance" type="button" onClick={()=>reveal("entities")}>Skip animation</button>}
-              {phase==="open"&&!motionReduced&&<button className="replay-entrance" type="button" onClick={replay}>Replay entrance</button>}
+              <div className="replay-controls">
+                {soundActive&&<button type="button" className="replay-entrance sound-control" onClick={stopSound}>Mute sound</button>}
+                {phase==="presenting"&&<button className="replay-entrance" type="button" onClick={()=>reveal("entities")}>Skip animation</button>}
+                {phase==="open"&&!motionReduced&&<><button className="replay-entrance" type="button" onClick={()=>replay()}>Replay entrance</button><button className="replay-entrance sound-control" type="button" onClick={()=>replay(true)}>Replay with sound</button></>}
+              </div>
             </div>
             <div ref={gridRef} className="entity-logo-grid" inert={phase==="presenting"} aria-busy={phase==="presenting"}>
               {verticals.map((v,index)=><a data-effect={transitions[index%transitions.length]} className="entity-logo-tile" key={v.name} href={v.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${v.name} website (opens in a new tab)`}>
@@ -168,7 +199,7 @@ export default function Doorway() {
             </div>
           </div>
           <div className="welcome-portrait">
-            <img src="/experience/entity-welcome-guide.webp" alt="Smiling young professional presenting the Kay Kay Group entities to her left" fetchPriority="high"/>
+            <img src="/experience/entity-welcome-guide.webp" alt="Young professional with a relaxed smile welcoming visitors to the Kay Kay Group entity gallery" fetchPriority="high"/>
           </div>
         </div>
         <div className="entrance-footer">
