@@ -42,7 +42,11 @@ with sync_playwright() as p:
         page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
         assert page.evaluate("location.hash")==""
         assert page.locator(".welcome-view").is_visible()
+        assert page.locator("img[src='/experience/entity-welcome-guide.webp']").is_visible()
         assert page.locator(".entity-logo-tile").first.is_visible()
+        if width>700:
+            assert page.locator(".entity-logo-grid").bounding_box()["x"] < page.locator(".welcome-portrait").bounding_box()["x"]
+
         page.get_by_role("button",name="Replay entrance").click()
         page.wait_for_selector(".single-entrance.phase-opening")
         page.wait_for_selector(".single-entrance.phase-open",timeout=8000)
@@ -54,6 +58,7 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Skip animation").click()
         page.wait_for_function("location.hash==='#entities'")
         assert page.locator(".welcome-view").is_visible()
+        assert page.locator("img[src='/experience/entity-welcome-guide.webp']").is_visible()
         if width<900:
             page.locator(".mobile-nav summary").click()
             assert page.locator(".mobile-nav nav a").first.is_visible()

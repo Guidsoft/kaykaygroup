@@ -92,6 +92,7 @@ export default function Doorway() {
   function replay(){
     revealTarget.current=null;
     history.replaceState(null,"",location.pathname+location.search);
+    if(filmRef.current)filmRef.current.currentTime=0;
     setPhase("opening");
   }
 
@@ -102,10 +103,15 @@ export default function Doorway() {
         <p>Building Businesses. Empowering Lives.</p>
       </div>
       <div className={`entrance-panel single-entrance phase-${phase}`}>
-        <div className="opening-stage">
+        <div className="opening-stage" inert={phase==="open"} aria-hidden={phase==="open"?true:undefined}>
           <div ref={stageRef} className="stage entities-stage" aria-hidden="true">
             <video ref={filmRef} className="welcome-film" muted playsInline preload="auto"
               poster="/experience/welcome-door-poster.webp"
+              onTimeUpdate={event=>{
+                // Reveal the actual choices as her hand opens to invite visitors,
+                // rather than holding the final pose with an empty doorway.
+                if(phase==="opening"&&event.currentTarget.currentTime>=2.35)setPhase("open");
+              }}
               onEnded={()=>setPhase("open")} onError={()=>setPhase("open")}>
               <source src="/experience/welcome-door.mp4" type="video/mp4"/>
             </video>
@@ -113,11 +119,6 @@ export default function Doorway() {
           <button type="button" onClick={()=>reveal("entities")} className="intro-control">Skip animation</button>
         </div>
         <div className="welcome-view" id="entities" aria-labelledby="entity-heading">
-          <div className="welcome-portrait">
-            <img src="/experience/technology-woman.webp" alt="Young professional welcoming visitors to Kay Kay Group"/>
-            <div className="portrait-shade"/>
-            <p className="portrait-caption">Welcome to<br/><strong>Kay Kay Group</strong></p>
-          </div>
           <div className="welcome-directory">
             <div className="directory-title"><div><h2 id="entity-heading" tabIndex={-1}>Our Entities</h2><p>Select a logo to visit its website.</p></div>
               {phase==="open"&&!motionReduced&&<button className="replay-entrance" type="button" onClick={replay}>Replay entrance</button>}
@@ -128,6 +129,9 @@ export default function Doorway() {
                 <span className="entity-logo-name">{v.name}</span>
               </a>)}
             </div>
+          </div>
+          <div className="welcome-portrait">
+            <img src="/experience/entity-welcome-guide.webp" alt="Smiling young professional presenting the Kay Kay Group entities to her left" fetchPriority="high"/>
           </div>
         </div>
         <div className="entrance-footer">
