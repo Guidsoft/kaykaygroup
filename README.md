@@ -1,6 +1,6 @@
 # Kay Kay Group Connect — isolated WhatsApp Cloud API backend
 
-Initial release (2026-12-28); Node.js >=22.13, no external dependencies. Intended host: https://api.kaykaygroup.in. Existing group website is not part of this branch.
+Release 1.1.0 — webhook diagnostics (2026-12-29); Node.js >=22.13, no external dependencies. Intended host: https://api.kaykaygroup.in. Existing group website is not part of this branch.
 
 ## Run and test
 ```sh
@@ -33,3 +33,10 @@ Hostinger Node web app: Other/Node.js preset, npm, Node 22.13+ or 24, entry serv
 - Records minimal metadata (message id, sender number, category/entity, message kind and timestamp); does not retain raw inbound text, media or customer profile names. Metadata expires after 30 days except opt-out suppression. No automated assignment to different legal entities/CRM or external team sharing in this release; it provides entity-tagged records accessible only to the authorised operator.
 - Data directory is private (default ~/.kaykay-connect); persistent storage/permissions must be confirmed after deployment and before live use. Use DATA_DIR to specify a private persistent absolute path if needed. Never store SQLite in a public static directory. Backups/retention procedure and privacy notices needed before real customer traffic.
 - Sending is fail-closed when credentials or mode are missing. Deduplication prevents routine webhook replays; ambiguous send attempts are flagged uncertain instead of repeated. A real Meta end-to-end test is required after hosting. No credentials included.
+
+## Version 1.1.0 — controlled webhook diagnostics
+Keep MESSAGE_MODE=off and AUTO_REPLY=false while testing Meta dashboard sample events. In Hostinger Runtime Logs, look for JSON records with event `whatsapp.webhook.received`, signature `valid`, and status 200. The sample normally includes dummy IDs; `wabaMismatch` or `phoneMismatch` counts are expected in that case. No sample data should be stored or replied to. A matched, valid incoming event in off mode increments `modeBlocked`, not `stored`.
+- Rejected requests log only a reason and HTTP status. Valid requests log counts including duplicate, stale, invalid, modeBlocked, stored, statuses and statusUpdated. No customer data, headers, payload, raw message content or credentials are logged.
+- A signed sample proves transport/signature acceptance, not production message processing. A real event in off mode confirms account/phone matching without persisting enquiries. Enable an allowlisted pilot only after publishing requirements, private persistent storage, token permissions and consent have been verified.
+- Health endpoint release version is 1.1.0. Confirm it after manual redeploy, then test the messages sample. Do not set live mode.
+- SQLite persistence and replay handling are covered by local tests. Hostinger storage persistence, cold-start delivery and background processing still require on-host verification. Do not rely on an always-running retry worker on idle-suspended hosting.

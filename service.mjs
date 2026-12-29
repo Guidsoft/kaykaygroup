@@ -1,5 +1,5 @@
 import http from 'node:http';
-import {createHmac,timingSafeEqual} from 'node:crypto';
+import {createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync,chmodSync} from 'node:fs';
 import {homedir} from 'node:os';
@@ -27,7 +27,10 @@ function database(dir){
     CREATE INDEX IF NOT EXISTS enquiry_entity ON enquiries(entity,received);`);
   return db;
 }
-export function createService(cfg=configFromEnv(),client=fetch){
+export function createService(cfg=configFromEnv(),client=fetch,logger=record=>console.log(JSON.stringify(record))){
+  // Only fixed event names, internal request IDs and aggregate counts are logged.
+  // Never include the payload, credentials, sender, message IDs or message text.
+  const log=(event,fields={})=>logger({timestamp:new Date().toISOString(),event,...fields});
   const db=database(cfg.dir), configured=()=>!!(cfg.secret&&/^\d+$/.test(cfg.phone)&&/^\d+$/.test(cfg.waba));
   const isAllowed=n=>cfg.mode==='live'||(cfg.mode==='pilot'&&cfg.allow.has(n));
   const canReply=()=>cfg.reply&&cfg.token&&configured()&&cfg.mode!=='off';
@@ -36,9 +39,11 @@ export function createService(cfg=configFromEnv(),client=fetch){
   const insert=db.prepare('INSERT INTO enquiries (id,sender,entity,kind,received,message_type,reply,delivery) VALUES (?,?,?,?,?,?,?,?)');
   const update=db.prepare('INSERT INTO contacts VALUES (?,?,?,?,?,?) ON CONFLICT(sender) DO UPDATE SET entity=excluded.entity,lang=excluded.lang,muted=excluded.muted,stage=excluded.stage,updated=excluded.updated');
   function accept(msg,value){
-    if(!msg||typeof msg.id!=='string'||msg.id.length>250||!/^\d{7,15}$/.test(msg.from||'')||!isAllowed(msg.from)||find.get(msg.id))return false;
+    if(!msg||typeof msg.id!=='string'||!msg.id.length||msg.id.length>250||!/^\d{7,15}$/.test(msg.from||''))return 'invalid';
+    if(!isAllowed(msg.from))return 'modeBlocked';
+    if(find.get(msg.id))return 'duplicate';
     const timestamp=Number(msg.timestamp)*1000, now=Date.now();
-    if(!Number.isFinite(timestamp)||timestamp>now+300000||now-timestamp>WINDOW)return false;
+    if(!Number.isFinite(timestamp)||timestamp>now+300000||now-timestamp>WINDOW)return 'stale';
     const type=typeof msg.type==='string'?msg.type.slice(0,40):'unknown';
     // No raw message text, media, customer names or payloads are persisted. Only routing metadata.
     const text=type==='text'?String(msg.text?.body||'').slice(0,4000):type==='interactive'?String(msg.interactive?.list_reply?.id||msg.interactive?.button_reply?.id||'').slice(0,200):'';
@@ -47,12 +52,12 @@ export function createService(cfg=configFromEnv(),client=fetch){
     const delivery=d.reply&&canReply()?'queued':'not-sent';
     db.exec('BEGIN IMMEDIATE');
     try{
-      if(find.get(msg.id)){db.exec('ROLLBACK');return false;}
+      if(find.get(msg.id)){db.exec('ROLLBACK');return 'duplicate';}
       insert.run(msg.id,msg.from,d.route,d.kind,timestamp,type,delivery==='queued'?d.reply:null,delivery);
       update.run(msg.from,d.state.entity,d.state.lang,Number(d.state.muted),d.state.stage,now);
       // Respect STOP across any already-queued messages.
       if(d.kind==='opt-out')db.prepare("UPDATE enquiries SET delivery='paused',reply=NULL WHERE sender=? AND delivery='queued' AND id<>?").run(msg.from,msg.id);
-      db.exec('COMMIT');return true;
+      db.exec('COMMIT');return 'stored';
     }catch(e){db.exec('ROLLBACK');throw e;}
   }
   let processing=false;
@@ -86,28 +91,55 @@ export function createService(cfg=configFromEnv(),client=fetch){
   const server=http.createServer(async(req,res)=>{
     try{
       const url=new URL(req.url,'http://localhost');
-      if(req.method==='GET'&&(url.pathname==='/'||url.pathname==='/health'))return json(res,200,{service:'Kay Kay Group Connect',version:'1.0.0',status:'ok',webhook:'/webhooks/whatsapp'});
+      if(req.method==='GET'&&(url.pathname==='/'||url.pathname==='/health'))return json(res,200,{service:'Kay Kay Group Connect',version:'1.1.0',status:'ok',webhook:'/webhooks/whatsapp'});
       if(url.pathname==='/webhooks/whatsapp'&&req.method==='GET'){
         if(!cfg.verify)return plain(res,503,'Webhook verification not configured');
         const mode=url.searchParams.get('hub.mode'),token=url.searchParams.get('hub.verify_token'),challenge=url.searchParams.get('hub.challenge');
         return mode==='subscribe'&&challenge&&challenge.length<256&&secureEqual(token,cfg.verify)?plain(res,200,challenge):plain(res,403,'Verification failed');
       }
       if(url.pathname==='/webhooks/whatsapp'&&req.method==='POST'){
-        if(!configured())return json(res,503,{error:'Webhook authentication is not configured'});
-        if(Number(req.headers['content-length']||0)>MAX)return json(res,413,{error:'Request too large'});
-        let raw;try{raw=await receiveBody(req);}catch{return json(res,413,{error:'Request too large'});}
-        if(!verifySignature(raw,req.headers['x-hub-signature-256'],cfg.secret))return json(res,401,{error:'Invalid signature'});
-        let data;try{data=JSON.parse(raw);}catch{return json(res,400,{error:'Invalid JSON'});}
-        if(data?.object!=='whatsapp_business_account'||!Array.isArray(data.entry))return json(res,200,{received:true});
-        for(const entry of data.entry){
-          if(String(entry?.id)!==cfg.waba||!Array.isArray(entry.changes))continue;
-          for(const change of entry.changes){
-            const value=change?.value;
-            if(change?.field!=='messages'||String(value?.metadata?.phone_number_id)!==cfg.phone)continue;
-            if(Array.isArray(value.messages))for(const msg of value.messages)accept(msg,value);
-            if(Array.isArray(value.statuses))for(const s of value.statuses)if(typeof s?.id==='string'&&['sent','delivered','read','failed'].includes(s.status))db.prepare("UPDATE enquiries SET delivery=? WHERE outgoing_id=? AND delivery NOT IN ('read','failed') AND (delivery<>'delivered' OR ? IN ('read','failed'))").run(s.status,s.id,s.status);
+        const requestId=randomUUID();
+        const reject=(status,reason,body)=>{
+          log('whatsapp.webhook.rejected',{requestId,status,reason});
+          return json(res,status,body);
+        };
+        if(!configured())return reject(503,'not_configured',{error:'Webhook authentication is not configured'});
+        if(Number(req.headers['content-length']||0)>MAX)return reject(413,'size_limit',{error:'Request too large'});
+        let raw;try{raw=await receiveBody(req);}catch{return reject(413,'size_limit',{error:'Request too large'});}
+        if(!verifySignature(raw,req.headers['x-hub-signature-256'],cfg.secret))return reject(401,'signature_invalid',{error:'Invalid signature'});
+        let data;try{data=JSON.parse(raw);}catch{return reject(400,'invalid_json',{error:'Invalid JSON'});}
+        const counts={entries:0,wabaMismatch:0,phoneMismatch:0,otherFields:0,messages:0,stored:0,modeBlocked:0,duplicate:0,stale:0,invalid:0,statuses:0,statusUpdated:0};
+        const envelopeValid=data?.object==='whatsapp_business_account'&&Array.isArray(data.entry);
+        try{
+          if(envelopeValid)for(const entry of data.entry){
+            counts.entries++;
+            if(String(entry?.id)!==cfg.waba){counts.wabaMismatch++;continue;}
+            if(!Array.isArray(entry.changes))continue;
+            for(const change of entry.changes){
+              const value=change?.value;
+              if(change?.field!=='messages'){counts.otherFields++;continue;}
+              if(String(value?.metadata?.phone_number_id)!==cfg.phone){counts.phoneMismatch++;continue;}
+              if(Array.isArray(value.messages))for(const msg of value.messages){
+                counts.messages++;counts[accept(msg,value)]++;
+              }
+              if(Array.isArray(value.statuses))for(const st of value.statuses){
+                counts.statuses++;
+                if(typeof st?.id==='string'&&['sent','delivered','read','failed'].includes(st.status)){
+                  // Keep delivery monotonic: late failure or sent events must not undo delivery/read.
+                  counts.statusUpdated+=Number(db.prepare(`UPDATE enquiries SET delivery=? WHERE outgoing_id=? AND (
+                    (delivery='accepted' AND ? IN ('sent','delivered','read','failed')) OR
+                    (delivery='sent' AND ? IN ('delivered','read','failed')) OR
+                    (delivery='delivered' AND ?='read')
+                  )`).run(st.status,st.id,st.status,st.status,st.status).changes);
+                }
+              }
+            }
           }
+        }catch{
+          log('whatsapp.webhook.processing_failed',{requestId,signature:'valid',status:500});
+          return json(res,500,{error:'Internal server error'});
         }
+        log('whatsapp.webhook.received',{requestId,signature:'valid',status:200,mode:cfg.mode,envelopeValid,...counts});
         json(res,200,{received:true});setImmediate(()=>drain().catch(()=>console.error('queue processing failed')));return;
       }
       if(req.method==='GET'&&url.pathname==='/admin/enquiries'){
